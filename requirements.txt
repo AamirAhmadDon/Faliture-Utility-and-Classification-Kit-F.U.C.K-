@@ -1,0 +1,4 @@
+# FUCK has no third-party runtime dependencies; it uses the Python standard library.
+# Development and test dependencies:
+-e .
+pytest>=8.0
