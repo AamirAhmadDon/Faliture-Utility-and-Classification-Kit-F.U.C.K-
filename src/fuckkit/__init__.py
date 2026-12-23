@@ -7,6 +7,14 @@ across software, infrastructure, industrial, network, and database systems.
 from __future__ import annotations
 
 from .models import FailureRecord
+from .preprocessing import (
+    DEFAULT_STOPWORDS,
+    PreprocessingResult,
+    extract_keywords,
+    normalize_description,
+    preprocess,
+    tokenize,
+)
 from .validation import (
     MAX_DESCRIPTION_LENGTH,
     DescriptionTooLongError,
@@ -19,12 +27,18 @@ from .validation import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "DEFAULT_STOPWORDS",
     "MAX_DESCRIPTION_LENGTH",
     "DescriptionTooLongError",
     "DescriptionValidationError",
     "EmptyDescriptionError",
     "FailureRecord",
     "NonAlphanumericDescriptionError",
+    "PreprocessingResult",
     "__version__",
+    "extract_keywords",
+    "normalize_description",
+    "preprocess",
+    "tokenize",
     "validate_description",
 ]
