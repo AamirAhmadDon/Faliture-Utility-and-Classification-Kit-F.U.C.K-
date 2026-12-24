@@ -6,7 +6,12 @@ across software, infrastructure, industrial, network, and database systems.
 
 from __future__ import annotations
 
-from .models import FailureRecord
+from .models import (
+    ClassificationResult,
+    ClassificationStatus,
+    FailureRecord,
+    RuleMatch,
+)
 from .preprocessing import (
     DEFAULT_STOPWORDS,
     PreprocessingResult,
@@ -15,6 +20,7 @@ from .preprocessing import (
     preprocess,
     tokenize,
 )
+from .rules import ClassificationRule, RuleEngine
 from .validation import (
     MAX_DESCRIPTION_LENGTH,
     DescriptionTooLongError,
@@ -29,12 +35,17 @@ __version__ = "0.1.0"
 __all__ = [
     "DEFAULT_STOPWORDS",
     "MAX_DESCRIPTION_LENGTH",
+    "ClassificationResult",
+    "ClassificationRule",
+    "ClassificationStatus",
     "DescriptionTooLongError",
     "DescriptionValidationError",
     "EmptyDescriptionError",
     "FailureRecord",
     "NonAlphanumericDescriptionError",
     "PreprocessingResult",
+    "RuleEngine",
+    "RuleMatch",
     "__version__",
     "extract_keywords",
     "normalize_description",

@@ -4,7 +4,7 @@
 
 Its long-term objective is to accept failure information from different domains — software, infrastructure, industrial systems, networks, databases, and other systems — understand the supplied information, classify failures, identify anomalies, and eventually provide evidence-based explanations.
 
-> **Development status:** Part I, Sprints 1–3 are implemented: the package foundation, the `FailureRecord` data model and input validation, and deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`). Classification, anomaly detection, machine learning, root-cause analysis, and explanations are **not** implemented yet.
+> **Development status:** Part I, Sprints 1–4 are implemented: the package foundation, the `FailureRecord` data model and input validation, deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`), and the deterministic rule engine foundation (`ClassificationRule`, `RuleEngine`, `RuleMatch`, and `ClassificationResult`). No built-in comprehensive rule library is shipped; rules shown in this README are explicitly labeled demonstration rules. Anomaly detection, machine learning, root-cause analysis, and explanations are **not** implemented yet.
 
 ## Table of Contents
 
@@ -18,6 +18,7 @@ Its long-term objective is to accept failure information from different domains 
 - [Running the Tests](#running-the-tests)
 - [Usage](#usage)
 - [Preprocessing](#preprocessing)
+- [Rule-Based Classification](#rule-based-classification)
 - [Input Constraints](#input-constraints)
 - [Current Limitations](#current-limitations)
 - [Planned Development Roadmap](#planned-development-roadmap)
@@ -30,7 +31,7 @@ FUCK™ is designed around a **hybrid** analysis approach:
 - **Machine learning-based analysis** for pattern recognition where rules are insufficient.
 - **Evidence-based explanations** that connect outcomes back to the supplied failure information.
 
-The current scope is deliberately limited to Part I, Sprints 1–3. The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, and transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`. Later analysis stages build on this foundation; they are not implemented yet.
+The current scope is deliberately limited to Part I, Sprints 1–4. The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`, and evaluate explicit classification rules to produce an immutable `ClassificationResult`. Rule-based classification is a deterministic foundation; no comprehensive built-in rule library, anomaly detection, machine learning, root-cause analysis, or explanations are implemented yet.
 
 ## Long-Term Objectives
 
@@ -46,7 +47,8 @@ The current scope is deliberately limited to Part I, Sprints 1–3. The toolkit 
 | Project foundation, packaging, test setup | Part I — Sprint 1 | Implemented |
 | `FailureRecord` data model and input validation | Part I — Sprint 2 | Implemented |
 | Preprocessing and structuring | Part I — Sprint 3 | Implemented |
-| Failure classification, anomaly detection, ML analysis, explanations | Later parts | Not started |
+| Rule-based classification foundation | Part I — Sprint 4 | Implemented |
+| Anomaly detection, ML analysis, root-cause analysis, explanations | Later parts | Not started |
 
 Current version: **0.1.0** (pre-alpha).
 
@@ -56,12 +58,13 @@ Responsibilities are separated by module so that later sprints can extend the to
 
 | Module | Responsibility |
 | --- | --- |
-| `fuckkit.models` | Structured data representation (`FailureRecord`). |
+| `fuckkit.models` | Structured data representation (`FailureRecord`, `ClassificationStatus`, `RuleMatch`, `ClassificationResult`). |
 | `fuckkit.validation` | Input validation and validation exceptions. |
 | `fuckkit.preprocessing` | Deterministic normalization, tokenization, keyword extraction, and `PreprocessingResult`. |
+| `fuckkit.rules` | Immutable `ClassificationRule` definitions and deterministic `RuleEngine` evaluation. |
 | `fuckkit.cli` | Reserved for future CLI functionality; only a placeholder `main` entry point exists. |
 
-Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, and `preprocessing` uses both `models` and `validation`. Nothing imports `preprocessing` back into `models`, so there are no circular imports. Preprocessing integrates with `FailureRecord` by accepting it in `preprocess(record)`; `FailureRecord` itself is unchanged from Sprint 2.
+Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, `preprocessing` uses both `models` and `validation`, and `rules` uses `models` and `preprocessing`. Neither `models` nor `preprocessing` imports `rules`, so there are no circular imports. Preprocessing integrates with `FailureRecord` via `preprocess(record)`, and the rule engine consumes `PreprocessingResult` and returns `ClassificationResult`, giving a one-way data flow: `FailureRecord → preprocess() → PreprocessingResult → RuleEngine.evaluate() → ClassificationResult`. The existing `FailureRecord` and `PreprocessingResult` fields, validation behavior, and preprocessing behavior remain unchanged.
 
 The `fuck` console script entry point is registered in `pyproject.toml` and points to `fuckkit.cli:main`. It currently prints a notice that the CLI is not implemented yet.
 
@@ -69,8 +72,9 @@ The `fuck` console script entry point is registered in `pyproject.toml` and poin
 
 - **Python 3.11+** as the minimum supported Python version.
 - **Standard library only** for runtime; there are no third-party runtime dependencies.
-- **dataclasses** for the immutable `FailureRecord` and `PreprocessingResult` models.
-- **Regular expressions** (`re` from the standard library) for lightweight tokenization.
+- **dataclasses** for immutable, slotted models: `FailureRecord`, `PreprocessingResult`, `ClassificationRule`, `RuleMatch`, `ClassificationResult`, and the frozen `RuleEngine`.
+- **Regular expressions** (`re` from the standard library) for lightweight tokenization. Rule matching uses exact whole-token membership, not regular expressions.
+- **Explicit data rules** (`ClassificationRule`): plain immutable values with deterministic membership checks. No `eval()`, arbitrary expressions, callbacks, or dynamic code execution are involved.
 - **setuptools** (PEP 517/518 build backend) configured through `pyproject.toml`, with a `src` package layout.
 - **pytest** as the test framework (development dependency only).
 
@@ -84,12 +88,14 @@ FUCK/
 │   └── fuckkit/
 │       ├── __init__.py        # Public package API and version
 │       ├── cli.py             # Placeholder CLI entry point (future sprint)
-│       ├── models.py          # FailureRecord dataclass
+│       ├── models.py          # FailureRecord and classification result models
 │       ├── preprocessing.py   # Normalization, tokenization, keywords, result
+│       ├── rules.py           # ClassificationRule and deterministic RuleEngine
 │       └── validation.py      # validate_description and exceptions
 ├── tests/
 │   ├── test_models.py         # FailureRecord tests
 │   ├── test_preprocessing.py  # Preprocessing tests
+│   ├── test_rules.py          # Rule engine and classification result tests
 │   └── test_validation.py     # Input validation tests
 ├── examples/                  # Reserved for usage examples
 ├── .gitignore
@@ -146,7 +152,7 @@ Run the test suite from the repository root:
 python -m pytest
 ```
 
-The suite covers input validation (`tests/test_validation.py`), the data model (`tests/test_models.py`), and preprocessing (`tests/test_preprocessing.py`).
+The suite covers input validation (`tests/test_validation.py`), the data models (`tests/test_models.py`), preprocessing (`tests/test_preprocessing.py`), and the rule engine and classification results (`tests/test_rules.py`).
 
 ## Usage
 
@@ -259,9 +265,69 @@ extract_keywords(tokens, stopwords={"on", "10.0.0.1"})
 
 Custom `stopwords` replace `DEFAULT_STOPWORDS`; pass an empty collection to disable stopword filtering. Invalid inputs raise `TypeError` or the corresponding validation exception.
 
+### Classifying with Demonstration Rules
+
+`RuleEngine` evaluates immutable `ClassificationRule` definitions against a `PreprocessingResult` and returns an immutable `ClassificationResult`:
+
+```python
+from fuckkit import (
+    ClassificationRule,
+    ClassificationStatus,
+    FailureRecord,
+    RuleEngine,
+    preprocess,
+)
+
+# Demonstration rules only. This is a minimal usage example, not a
+# built-in or comprehensive failure-classification rule library.
+engine = RuleEngine(
+    [
+        ClassificationRule(
+            rule_id="demo-db-connection-refused",
+            category="database",
+            description="Demonstration: database connection refused.",
+            required_tokens=("database", "connection", "refused"),
+            excluded_tokens=("timeout",),
+            priority=5,
+        ),
+        ClassificationRule(
+            rule_id="demo-timeout",
+            category="network",
+            description="Demonstration: a timeout was reported.",
+            required_tokens=("timeout",),
+            priority=3,
+        ),
+    ]
+)
+
+record = FailureRecord.from_description(
+    "  Database connection refused after 3 retries.\n"
+)
+result = engine.evaluate(preprocess(record))
+
+result.status is ClassificationStatus.MATCHED  # True
+result.category                                 # 'database'
+result.matched_rule_id                          # 'demo-db-connection-refused'
+result.selected_match.matched_tokens
+# ('Database', 'connection', 'refused')
+result.other_matches                            # ()
+```
+
+When no rule matches, the result is explicitly unmatched and no category is invented:
+
+```python
+unmatched = engine.evaluate(preprocess("Disk usage at 95% on /dev/sda."))
+
+unmatched.status is ClassificationStatus.UNMATCHED  # True
+unmatched.category                                  # None
+unmatched.matched_rule_id                           # None
+unmatched.matches                                   # ()
+unmatched.selected_match                            # None
+```
+
 ## Preprocessing
 
-Preprocessing is implemented in `fuckkit.preprocessing` using only the Python standard library. It turns failure descriptions into deterministic structured representations for future rule-based and machine-learning stages. It does not classify failures, detect anomalies, or produce diagnoses.
+Preprocessing is implemented in `fuckkit.preprocessing` using only the Python standard library. It turns failure descriptions into deterministic structured representations consumed by the rule engine and future machine-learning stages. It does not classify failures, detect anomalies, or produce diagnoses.
 
 ### Validation vs. Preprocessing
 
@@ -314,6 +380,67 @@ Pass `stopwords=...` to `extract_keywords()` or `preprocess()` to replace the de
 | `tokens` | `tuple[str, ...]` | Tokens in order of appearance, preserving case, numbers, identifiers, error codes, IP-address and version-like strings, and technical connectors. |
 | `keywords` | `tuple[str, ...]` | Deduplicated tokens in first-occurrence order after stopword filtering. |
 
+## Rule-Based Classification
+
+Rule-based classification is implemented in `fuckkit.rules` and `fuckkit.models`. It provides the deterministic, explainable side of FUCK™'s hybrid analysis direction: callers define explicit rules as plain immutable data, and the engine evaluates them against a `PreprocessingResult`. Sprint 4 provides the rule representation, engine, and immutable result models only; it does **not** ship a comprehensive failure taxonomy or rule library. Rules shown in this README are explicitly labeled **demonstration rules**. See [Classifying with Demonstration Rules](#classifying-with-demonstration-rules) for a minimal example.
+
+### Rule Representation
+
+`ClassificationRule` is a frozen, slotted dataclass with six inspectable fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `rule_id` | `str` | Unique rule identifier. `RuleEngine` rejects duplicate IDs using exact string equality. |
+| `category` | `str` | Failure category assigned when the rule matches. |
+| `description` | `str` | Human-readable description of what the rule detects. |
+| `required_tokens` | `frozenset[str]` | Non-empty set of terms that must all be present. |
+| `excluded_tokens` | `frozenset[str]` | Terms of which none may be present; defaults to an empty set. |
+| `priority` | `int` | Evaluation precedence; higher values win. Defaults to `0`; booleans are rejected. |
+
+Rule construction validates and normalizes the definition:
+
+- `rule_id`, `category`, and `description` must be non-empty strings; surrounding whitespace is stripped.
+- `required_tokens` and `excluded_tokens` accept any iterable of strings except a single string, and are stored as immutable `frozenset` instances. `required_tokens` must contain at least one term.
+- Each term has surrounding whitespace stripped, must contain no internal whitespace, and must contain at least one alphanumeric character. Case-insensitive duplicate terms within a collection and case-insensitive overlap between required and excluded terms are rejected.
+- Rules are plain data: no expressions are evaluated and no callbacks or dynamic code are executed. `"R-1"` and `"r-1"` are distinct rule IDs; category names are free-form strings.
+
+### Evaluation Semantics
+
+`RuleEngine(rules=())` stores its own immutable tuple of rules and exposes it as `engine.rules`. Duplicate `rule_id` values, non-rule items, and non-iterable rule collections are rejected. `RuleEngine.evaluate(preprocessing_result)` accepts a `PreprocessingResult` whose original description is a string and whose `tokens` and `keywords` are tuples of strings; other inputs raise `TypeError`.
+
+Matching is deterministic, whole-token, and case-insensitive:
+
+1. Terms are compared against the union of `preprocessing_result.tokens` and `preprocessing_result.keywords`. For results produced by `preprocess()`, `keywords` is a filtered, deduplicated subset of `tokens`, so every token is visible to rules, including stopwords.
+2. Comparison uses Unicode case folding (`str.casefold()`): `Timeout` matches `timeout`, and `Überhitzung` matches `überhitzung`. Observed token spellings are preserved in match evidence.
+3. Matching is exact whole-token membership only. There is no substring matching, stemming, lemmatization, wildcard matching, regular-expression matching, negation parsing, or natural-language inference. For example, a rule term `timeout` does not match the token `timeout=5000ms` or `timeouts`; `disk` does not match `disk-0`; `error` does not match `errors`.
+4. A rule matches exactly when every term in `required_tokens` is present and no term in `excluded_tokens` is present.
+5. All rules are evaluated independently. Matching rules are ordered by descending `priority`, with ties broken by ascending `rule_id` using standard Python string ordering (for example, `"Rule-1"` < `"rule-10"` < `"rule-2"`). The first match is selected. Results are independent of the order in which rules were supplied to the engine.
+6. For each matching rule, `RuleMatch.matched_tokens` contains the observed token/keyword spellings that satisfied its required terms, deduplicated case-insensitively and ordered by first appearance in the observed tokens and keywords (not by the rule's set order). Unrelated tokens are ignored.
+
+Evaluation is a pure deterministic operation over the engine's immutable rules and the supplied `PreprocessingResult`: it does not mutate either input and uses no hidden global state. An empty engine or a set of non-matching rules is a normal case, not an error.
+
+### Classification Results
+
+`RuleEngine.evaluate()` returns an immutable, slotted `ClassificationResult`:
+
+| Field or property | Type | Meaning |
+| --- | --- | --- |
+| `original_description` | `str` | Original description from the preprocessing result, preserved verbatim. |
+| `status` | `ClassificationStatus` | `ClassificationStatus.MATCHED` or `ClassificationStatus.UNMATCHED`. |
+| `category` | `str` or `None` | Category of the selected (highest-precedence) matching rule, or `None` when unmatched. |
+| `matched_rule_id` | `str` or `None` | Rule ID of the selected matching rule, or `None` when unmatched. |
+| `matches` | `tuple[RuleMatch, ...]` | All matching rules in precedence order (selected rule first); empty when unmatched. |
+| `selected_match` | `RuleMatch` or `None` | Property for the first entry in `matches`, or `None` when unmatched. |
+| `other_matches` | `tuple[RuleMatch, ...]` | Property for all entries in `matches` after the selected one, in precedence order. |
+
+Each `RuleMatch` is also an immutable, slotted dataclass exposing `rule_id`, `category`, `description`, `priority`, and `matched_tokens`. `ClassificationResult` enforces its consistency invariants: an unmatched result cannot carry a category, matched rule ID, or matches; a matched result must contain at least one match whose category and rule ID agree with the result's `category` and `matched_rule_id`.
+
+### Unmatched Behavior
+
+When the rule collection is empty or no rule matches, evaluation returns an explicit unmatched result: `status` is `ClassificationStatus.UNMATCHED`, `category` and `matched_rule_id` are `None`, `matches` is `()`, and `selected_match` is `None`. No fallback category is invented, and ordinary non-matches do not raise an exception. `original_description` is still preserved verbatim. Invalid engine inputs raise `TypeError` instead.
+
+`ClassificationStatus` is a string enum with the values `"matched"` and `"unmatched"`. Rule-based results currently contain no confidence score and no machine-learning or diagnostic fields; those capabilities are outside Sprint 4.
+
 ## Input Constraints
 
 `validate_description(description: str) -> str` applies the following rules:
@@ -350,11 +477,13 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 ## Current Limitations
 
 - Inputs are plain-text failure descriptions only. File uploads, API endpoints, databases, persistence, and external integrations do not exist.
-- Only validation, the `FailureRecord` model, and deterministic preprocessing are implemented.
+- Only validation, the `FailureRecord` model, deterministic preprocessing, and the rule engine foundation are implemented. No comprehensive built-in rule library or failure taxonomy is shipped.
 - Preprocessing is lexical and deterministic, not statistical: there is no stemming, lemmatization, spell correction, part-of-speech tagging, named-entity recognition, embeddings, or language model.
 - The tokenizer is regular-expression based and is not a programming-language parser. Punctuation outside the connector set separates tokens, so complex URLs, Windows-style paths, and contractions such as `doesn't` may split; writing systems without word separators (for example Chinese or Japanese) remain one token per uninterrupted run. Separating punctuation is dropped from tokens but retained in `normalized_description`.
 - `DEFAULT_STOPWORDS` covers common English function words only; pass custom stopwords for other languages or domains. Keyword deduplication is case-insensitive and keeps the first spelling.
-- No classification, anomaly detection, root-cause analysis, rule engine, machine learning, or explanation features are implemented.
+- Classification is limited to caller-supplied explicit rules with exact whole-token, case-insensitive matching. There are no wildcards, regular expressions, stemming, negation parsing, or natural-language inference. The highest-precedence matching rule is selected for `category` and `matched_rule_id`, while all matching rules remain available in `matches`.
+- Category names are free-form strings and are not validated against a taxonomy; rule IDs are only checked for uniqueness within a `RuleEngine`. Rules are manually authored and immutable.
+- No confidence scoring, anomaly detection, root-cause analysis, machine-learning analysis, or evidence-based explanation features are implemented.
 - The `fuck` CLI entry point exists but only prints a placeholder notice; `cli.py` is otherwise a placeholder.
 - `FailureRecord.from_description` is the validated entry point. Direct dataclass construction stores the supplied fields without re-validating them; `preprocess(record)` re-validates the record's `validated_description` before use.
 
@@ -365,6 +494,7 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 | Part I | Sprint 1 | Project foundation, packaging, test framework | Complete |
 | Part I | Sprint 2 | `FailureRecord` data model and input validation | Complete |
 | Part I | Sprint 3 | Preprocessing and structuring | Complete |
-| Later parts | TBD | Rule-based analysis, classification, anomaly detection, ML analysis, evidence-based explanations, CLI features | Planned — not started |
+| Part I | Sprint 4 | Rule engine foundation and classification results | Complete |
+| Later parts | TBD | Rule-library expansion, anomaly detection, ML analysis, root-cause analysis, evidence-based explanations, CLI features | Planned — not started |
 
-The roadmap is indicative. Later sprints are defined and authorized separately; nothing beyond Part I, Sprint 3 is implemented in this codebase.
+The roadmap is indicative. Later sprints are defined and authorized separately; nothing beyond Part I, Sprint 4 is implemented in this codebase.
