@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from .validation import validate_description
@@ -94,7 +94,10 @@ class ClassificationResult:
     """Immutable result of evaluating classification rules.
 
     A result is either matched or explicitly unmatched. An unmatched result
-    never carries a category, a matched rule identifier, or rule matches.
+    never carries a category, a matched rule identifier, or rule matches. Rule
+    match evidence is limited to actual tokens observed during evaluation and
+    precedence relationships between matching rules; it is not a confidence
+    score or a root-cause diagnosis.
 
     Attributes:
         original_description: Original failure description from the
@@ -106,6 +109,12 @@ class ClassificationResult:
             when unmatched.
         matches: All matching rules ordered by evaluation precedence (selected
             rule first), or an empty tuple when unmatched.
+        observed_tokens: Unique token and keyword spellings considered during
+            evaluation, in first-appearance order, preserving first observed
+            spelling. Engine-produced results include this actual evidence for
+            matched and unmatched outcomes; direct construction defaults it to
+            an empty tuple. It is excluded from equality comparisons to keep
+            the original result contract backward compatible.
     """
 
     original_description: str
@@ -113,6 +122,7 @@ class ClassificationResult:
     category: str | None
     matched_rule_id: str | None
     matches: tuple[RuleMatch, ...]
+    observed_tokens: tuple[str, ...] = field(default=(), compare=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.original_description, str):
@@ -129,6 +139,12 @@ class ClassificationResult:
             isinstance(match, RuleMatch) for match in self.matches
         ):
             raise TypeError("matches must be a tuple of RuleMatch instances")
+        if not isinstance(self.observed_tokens, tuple) or not all(
+            isinstance(token, str) for token in self.observed_tokens
+        ):
+            raise TypeError(
+                "observed_tokens must be a tuple of strings"
+            )
 
         if self.status is ClassificationStatus.UNMATCHED:
             if (
@@ -165,3 +181,43 @@ class ClassificationResult:
     def other_matches(self) -> tuple[RuleMatch, ...]:
         """All matching rules except the selected one, in precedence order."""
         return self.matches[1:]
+
+    @property
+    def selection_reason(self) -> str:
+        """Explain deterministically why the selected rule took precedence.
+
+        The explanation compares only actual matching rules using the
+        engine's precedence ordering: descending priority, then ascending
+        ``rule_id``. An unmatched result reports that no rule matched; no
+        confidence value or root cause is inferred.
+        """
+        if self.status is ClassificationStatus.UNMATCHED:
+            return "No rule matched."
+
+        selected = self.matches[0]
+        others = self.matches[1:]
+        if not others:
+            return f"Selected {selected.rule_id!r}: only matching rule."
+
+        next_match = others[0]
+        if selected.priority > next_match.priority:
+            rule_word = "rule" if len(others) == 1 else "rules"
+            return (
+                f"Selected {selected.rule_id!r}: higher priority than "
+                f"{len(others)} other matching {rule_word} "
+                f"({selected.priority} > {next_match.priority})."
+            )
+        if selected.priority == next_match.priority:
+            tied_count = sum(
+                1
+                for match in others
+                if match.priority == selected.priority
+            )
+            tied_word = "rule" if tied_count == 1 else "rules"
+            return (
+                f"Selected {selected.rule_id!r}: highest priority "
+                f"({selected.priority}) tied with {tied_count} other "
+                f"matching {tied_word}; smaller rule_id sorts first "
+                f"({selected.rule_id!r} < {next_match.rule_id!r})."
+            )
+        return f"Selected {selected.rule_id!r}: first entry in matches."

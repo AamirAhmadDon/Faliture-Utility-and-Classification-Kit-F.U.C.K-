@@ -6,6 +6,7 @@ across software, infrastructure, industrial, network, and database systems.
 
 from __future__ import annotations
 
+from .default_rules import DEFAULT_RULES, FailureCategory
 from .models import (
     ClassificationResult,
     ClassificationStatus,
@@ -33,6 +34,7 @@ from .validation import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "DEFAULT_RULES",
     "DEFAULT_STOPWORDS",
     "MAX_DESCRIPTION_LENGTH",
     "ClassificationResult",
@@ -41,6 +43,7 @@ __all__ = [
     "DescriptionTooLongError",
     "DescriptionValidationError",
     "EmptyDescriptionError",
+    "FailureCategory",
     "FailureRecord",
     "NonAlphanumericDescriptionError",
     "PreprocessingResult",

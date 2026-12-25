@@ -286,7 +286,10 @@ class RuleEngine:
             :attr:`fuckkit.models.ClassificationStatus.UNMATCHED`, its category
             and ``matched_rule_id`` are ``None``, and ``matches`` is empty.
             Otherwise ``matches`` contains every matching rule ordered by
-            precedence (selected rule first).
+            precedence (selected rule first). ``observed_tokens`` records the
+            actual unique tokens and keywords considered, and
+            ``selection_reason`` explains the deterministic precedence choice.
+            Evidence is lexical only and does not establish a root cause.
 
         Raises:
             TypeError: If ``preprocessing_result`` is not a
@@ -325,6 +328,7 @@ class RuleEngine:
                 category=None,
                 matched_rule_id=None,
                 matches=(),
+                observed_tokens=observed,
             )
 
         selected = matches[0]
@@ -334,4 +338,5 @@ class RuleEngine:
             category=selected.category,
             matched_rule_id=selected.rule_id,
             matches=tuple(matches),
+            observed_tokens=observed,
         )
