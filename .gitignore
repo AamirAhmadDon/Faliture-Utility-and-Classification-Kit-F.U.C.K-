@@ -58,3 +58,9 @@ Thumbs.db
 .env.*
 !.env.example
 *.pem
+
+# Local model artifacts (never commit trained models)
+*.fuckml
+*.fuckanomaly
+*.joblib
+*.pkl

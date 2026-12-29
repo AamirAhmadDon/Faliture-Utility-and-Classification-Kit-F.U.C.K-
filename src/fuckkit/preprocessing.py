@@ -230,6 +230,12 @@ def extract_keywords(
     return tuple(keywords)
 
 
+def _casefolded_keywords(source: str | FailureRecord) -> tuple[str, ...]:
+    """Return preprocessing keywords case-folded for feature learning."""
+    result = preprocess(source)
+    return tuple(keyword.casefold() for keyword in result.keywords)
+
+
 def preprocess(
     source: str | FailureRecord,
     *,

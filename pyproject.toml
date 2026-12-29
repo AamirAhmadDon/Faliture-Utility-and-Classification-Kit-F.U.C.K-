@@ -20,6 +20,7 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+ml = ["scikit-learn>=1.5"]
 
 [project.scripts]
 fuck = "fuckkit.cli:main"

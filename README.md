@@ -4,7 +4,7 @@
 
 Its long-term objective is to accept failure information from different domains — software, infrastructure, industrial systems, networks, databases, and other systems — understand the supplied information, classify failures, identify anomalies, and eventually provide evidence-based explanations.
 
-> **Development status:** Part I, Sprints 1–6 are implemented: the package foundation, the `FailureRecord` data model and input validation, deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`), the deterministic rule engine foundation (`ClassificationRule`, `RuleEngine`, `RuleMatch`, and `ClassificationResult`), an initial bounded default failure taxonomy and rule library (`FailureCategory` and `DEFAULT_RULES`), and deterministic rule-match evidence (`observed_tokens`, supporting `matched_tokens`, `other_matches`, and `selection_reason`). The default library is a small lexical starting point, not a comprehensive failure classification system. Rule matches and selection reasons are lexical evidence only and do not establish root causes or confidence; anomaly detection, machine learning, confidence scoring, root-cause analysis, and broader diagnostic explanations are **not** implemented yet.
+> **Development status:** Part I, Sprints 1–8 are implemented: the package foundation, the `FailureRecord` data model and input validation, deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`), the deterministic rule engine foundation (`ClassificationRule`, `RuleEngine`, `RuleMatch`, and `ClassificationResult`), an initial bounded default failure taxonomy and rule library (`FailureCategory` and `DEFAULT_RULES`), deterministic rule-match evidence (`observed_tokens`, supporting `matched_tokens`, `other_matches`, and `selection_reason`), the optional supervised machine-learning engine (`fuckkit.ml`), and the optional independent unsupervised anomaly-detection engine (`fuckkit.anomaly`: validated unlabelled reference profiles, token-equivalent reference de-duplication, full-centroid TF-IDF profile features with an implicit out-of-vocabulary subspace, cross-fitted joint threshold calibration, isolation-forest scoring, immutable anomaly results, independently labelled evaluation, and explicit versioned persistence) are implemented. Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 and all subsequent work remain planned/not started and separately authorized. The default rule library is a small lexical starting point, not a comprehensive failure classification system. Rule matches and precedence reasons are lexical evidence only; ML probabilities and confidence are model-relative estimates within the built-in taxonomy, not calibrated real-world reliability or root-cause diagnoses. Anomaly results measure deviation relative to a caller-supplied reference dataset; an anomaly is not proof of an error, danger, severity, business impact, or root cause. Root-cause analysis, remediation, monitoring, hybrid rule/ML/anomaly orchestration, and broader diagnostic explanations are **not** implemented.
 
 ## Table of Contents
 
@@ -20,6 +20,8 @@ Its long-term objective is to accept failure information from different domains 
 - [Preprocessing](#preprocessing)
 - [Rule-Based Classification](#rule-based-classification)
 - [Initial Default Failure Taxonomy and Rule Library](#initial-default-failure-taxonomy-and-rule-library)
+- [Machine Learning Classification](#machine-learning-classification)
+- [Anomaly Detection](#anomaly-detection)
 - [Input Constraints](#input-constraints)
 - [Current Limitations](#current-limitations)
 - [Planned Development Roadmap](#planned-development-roadmap)
@@ -30,9 +32,10 @@ FUCK™ is designed around a **hybrid** analysis approach:
 
 - **Rule-based analysis** for deterministic, explainable checks.
 - **Machine learning-based analysis** for pattern recognition where rules are insufficient.
+- **Unsupervised anomaly detection** for deviation from a caller-supplied reference profile.
 - **Evidence-based explanations** that connect outcomes back to the supplied failure information.
 
-The current scope is deliberately limited to Part I, Sprints 1–6. The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`, define explicit classification rules, evaluate them with `RuleEngine`, use a bounded initial `FailureCategory`/`DEFAULT_RULES` library, and report deterministic rule-match evidence through immutable `ClassificationResult` values. Rule matches, supporting tokens, observed tokens, and precedence reasons are lexical evidence only; no confidence score, causal claim, or root-cause diagnosis is produced. No comprehensive rule system, anomaly detection, machine learning, root-cause analysis, or broader diagnostic explanation features are implemented yet.
+The current scope is deliberately limited to Part I, Sprints 1–8, which are implemented. The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`, define explicit classification rules, evaluate them with `RuleEngine`, use a bounded initial `FailureCategory`/`DEFAULT_RULES` library, report deterministic rule-match evidence through immutable `ClassificationResult` values, independently train, evaluate, use, and save/load a supervised machine-learning classifier through `fuckkit.ml`, and independently learn and apply an unsupervised anomaly-detection baseline through `fuckkit.anomaly` (Sprint 8: Complete — owner accepted 29 December 2026). Sprint 9 and all subsequent work remain planned/not started and separately authorized. Rule matches, supporting tokens, observed tokens, and precedence reasons are lexical evidence only; no confidence score, causal claim, or root-cause diagnosis is produced by the rule engine. ML predictions expose class probabilities and a model-relative confidence value, but those are not calibrated real-world reliability or root-cause claims. Anomaly results describe how strongly a description deviates from a reference dataset; they do not label it as erroneous, dangerous, severe, or causal. The rule, ML, and anomaly engines are independent; hybrid orchestration, root-cause analysis, remediation, monitoring, and broader diagnostic explanations are not implemented.
 
 ## Long-Term Objectives
 
@@ -51,7 +54,9 @@ The current scope is deliberately limited to Part I, Sprints 1–6. The toolkit 
 | Rule-based classification foundation | Part I — Sprint 4 | Implemented |
 | Initial failure taxonomy and default rule library | Part I — Sprint 5 | Implemented |
 | Rule-match evidence and ambiguity reporting | Part I — Sprint 6 | Implemented |
-| Anomaly detection, ML analysis, root-cause analysis, broader explanations | Later parts | Not started |
+| Supervised machine-learning engine | Part I — Sprint 7 | Implemented (optional `ml` extra) |
+| Unsupervised anomaly-detection engine | Part I — Sprint 8 | Complete — owner accepted 29 December 2026 (optional `ml` extra) |
+| Root-cause analysis and explanation, hybrid orchestration, broader explanations, remediation, monitoring | Later parts | Not started |
 
 Current version: **0.1.0** (pre-alpha).
 
@@ -66,24 +71,29 @@ Responsibilities are separated by module so that later sprints can extend the to
 | `fuckkit.preprocessing` | Deterministic normalization, tokenization, keyword extraction, and `PreprocessingResult`. |
 | `fuckkit.rules` | Immutable `ClassificationRule` definitions and deterministic `RuleEngine` evaluation. |
 | `fuckkit.default_rules` | Bounded initial `FailureCategory` taxonomy and immutable `DEFAULT_RULES` collection. |
+| `fuckkit.ml` | Optional, independent supervised ML engine: validated training data (`data`), model configuration (`config`), preprocessing-based feature extraction (`features`), lazy optional-dependency access (`dependencies`), stratified splitting and evaluated metrics (`evaluation`), prediction results (`results`), `MLClassifier` (`engine`), explicit artifact persistence (`persistence`), and ML exceptions (`errors`). |
+| `fuckkit.anomaly` | Optional, independent unsupervised anomaly-detection engine: validated unlabelled reference data (`data`), configuration (`config`), preprocessing-based TF-IDF profile features (`features`), lazy optional-dependency access (`dependencies`), `AnomalyDetector` (`engine`), immutable anomaly results (`results`), independently labelled evaluation helpers (`evaluation`), explicit versioned artifact persistence (`persistence`), and anomaly exceptions (`errors`). |
 | `fuckkit.cli` | Reserved for future CLI functionality; only a placeholder `main` entry point exists. |
 
-Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, `preprocessing` uses both `models` and `validation`, `rules` uses `models` and `preprocessing`, and `default_rules` uses `rules` (and the standard library only otherwise). Public names are re-exported through `__init__.py`. Neither lower layer imports a higher one, so there are no circular imports. Preprocessing integrates with `FailureRecord` via `preprocess(record)`, and the rule engine consumes `PreprocessingResult` and returns `ClassificationResult`, giving a one-way data flow: `FailureRecord → preprocess() → PreprocessingResult → RuleEngine.evaluate() → ClassificationResult`. `RuleEngine.evaluate()` also records the actual observed tokens and keywords on the result as auxiliary evidence. The existing `FailureRecord` and `PreprocessingResult` fields, validation behavior, and preprocessing behavior remain unchanged.
+Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, `preprocessing` uses both `models` and `validation`, `rules` uses `models` and `preprocessing`, and `default_rules` uses `rules` (and the standard library only otherwise). `fuckkit.ml` depends only on lower-level validation, taxonomy, preprocessing, and failure-record modules; it never imports or invokes `RuleEngine`. `fuckkit.anomaly` independently reuses validation, preprocessing conventions, and failure records; it never imports or invokes `RuleEngine` or `MLClassifier`, never consumes classification labels or confidence, and has no combined classification/anomaly decision logic. Scikit-learn is imported lazily inside ML and anomaly operations, so importing `fuckkit`, `fuckkit.ml`, or `fuckkit.anomaly` does not require the optional `ml` extra. Public names are re-exported through `__init__.py`, including the separate ML and anomaly public interfaces. Neither lower layer imports a higher one, so there are no circular imports. Preprocessing integrates with `FailureRecord` via `preprocess(record)`, and the rule engine consumes `PreprocessingResult` and returns `ClassificationResult`, giving a one-way data flow: `FailureRecord → preprocess() → PreprocessingResult → RuleEngine.evaluate() → ClassificationResult`. The ML engine separately maps validated `TrainingExample`/`str`/`FailureRecord` inputs through preprocessing to feature tokens, a fitted scikit-learn `Pipeline`, held-out `EvaluationResult` values, and `PredictionResult` values. The anomaly engine maps unlabelled reference descriptions and query `str`/`FailureRecord` inputs through the same preprocessing tokens to a fitted TF-IDF profile, isolation-forest and profile-novelty features, calibrated boundaries, and immutable `AnomalyResult` values. `RuleEngine.evaluate()` also records the actual observed tokens and keywords on the result as auxiliary evidence. The existing `FailureRecord` and `PreprocessingResult` fields, validation behavior, preprocessing behavior, rule-engine public behavior, and ML behavior remain unchanged.
 
-The `fuck` console script entry point is registered in `pyproject.toml` and points to `fuckkit.cli:main`. It currently prints a notice that the CLI is not implemented yet.
+The `fuck` console script entry point is registered in `pyproject.toml` and points to `fuckkit.cli:main`. It currently prints a notice that the CLI is not implemented yet; ML and anomaly functionality are available through the Python API only.
 
 ## Technology Choices
 
-- **Python 3.11+** as the minimum supported Python version.
-- **Standard library only** for runtime; there are no third-party runtime dependencies.
-- **dataclasses** for immutable, slotted models: `FailureRecord`, `PreprocessingResult`, `ClassificationRule`, `RuleMatch`, `ClassificationResult`, and the frozen `RuleEngine`. Precedence explanations are deterministic computed properties, not stored confidence scores.
+- **Python 3.11+** as the minimum supported Python version. Local development and verification ran on **Python 3.15.2** with pytest 9.2.0 on Windows.
+- **Standard library only** for the base runtime; the core validation, preprocessing, and rule-engine features require no third-party packages.
+- **Optional ML/anomaly dependencies** through the `ml` extra: `scikit-learn>=1.5`. The local verification environment installed `scikit-learn 1.10.0` from native `cp315` wheels (with NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, narwhals 2.31.0, and cloudpickle 3.1.3). Other Python/scikit-learn combinations are not executed by this project's local verification; scikit-learn is imported only lazily when ML or anomaly operations requiring it are performed.
+- **dataclasses** for immutable, slotted models: `FailureRecord`, `PreprocessingResult`, `ClassificationRule`, `RuleMatch`, `ClassificationResult`, `MLModelConfig`, `TrainingExample`, `TrainingDataset`, `ClassProbability`, `PredictionResult`, `PerClassMetrics`, `EvaluationResult`, `TrainingSplit`, `AnomalyModelConfig`, `ReferenceDataset`, `AnomalyResult`, `AnomalyEvaluationExample`, and `AnomalyEvaluationResult`; `RuleEngine`, `MLClassifier`, and `AnomalyDetector` hold immutable configuration/rules with explicit validation. Rule precedence explanations and anomaly score components are deterministic computed values, not probabilities or causal diagnoses.
 - **Regular expressions** (`re` from the standard library) for lightweight tokenization. Rule matching uses exact whole-token membership, not regular expressions.
-- **Explicit data rules** (`ClassificationRule`): plain immutable values with deterministic membership checks. No `eval()`, arbitrary expressions, callbacks, or dynamic code execution are involved.
-- **`StrEnum` taxonomy** (`FailureCategory`): a small stable vocabulary of lowercase category identifiers. Custom rules remain free to use their own category strings because `ClassificationRule.category` is intentionally free-form.
+- **Explicit data rules** (`ClassificationRule`): plain immutable values with deterministic membership checks. No `eval()`, arbitrary expressions, callbacks, or dynamic code execution are involved in rule evaluation.
+- **scikit-learn `Pipeline`** (optional ML extra): a TF-IDF vectorizer with a picklable custom analyzer over preprocessing keywords combined with L2-regularized logistic regression (`solver="lbfgs"`, `class_weight="balanced"` by default). Configuration is validated by `MLModelConfig`; token n-grams are expanded by the analyzer so `ngram_range` is honored. Model artifacts use a versioned header plus pickle and are explicitly saved only to caller-supplied local paths.
+- **scikit-learn `IsolationForest` with TF-IDF profile features** (optional ML extra): the anomaly engine fits one shared TF-IDF vectorizer over token-distinct effective reference keywords, represents each description with full-centroid `centroid_novelty` and normalized `token_rarity` using an implicit orthogonal out-of-vocabulary subspace, and calibrates one joint threshold from deterministic five-fold out-of-fold combined isolation/profile-novelty scores before fitting the final isolation forest. `AnomalyModelConfig` validates `n_estimators`, `max_samples`, `contamination`, and `random_state`. Anomaly artifacts use a separate `FUCKANOMALY` format version 2 header plus pickle and are explicitly saved only to caller-supplied local paths.
+- **`StrEnum` taxonomy** (`FailureCategory`): a small stable vocabulary of lowercase category identifiers used by the built-in rules and required for ML training labels; custom rule categories remain free-form because `ClassificationRule.category` is intentionally free-form.
 - **setuptools** (PEP 517/518 build backend) configured through `pyproject.toml`, with a `src` package layout.
 - **pytest** as the test framework (development dependency only).
 
-No machine learning, NLP, or data science libraries are installed or required at this stage.
+No external NLP, embedding, or data-science library beyond the optional scikit-learn ML stack is installed or required at this stage.
 
 ## Project Structure
 
@@ -97,10 +107,44 @@ FUCK/
 │       ├── models.py          # FailureRecord and classification result models
 │       ├── preprocessing.py   # Normalization, tokenization, keywords, result
 │       ├── rules.py           # ClassificationRule and deterministic RuleEngine
-│       └── validation.py      # validate_description and exceptions
+│       ├── validation.py      # validate_description and exceptions
+│       ├── ml/
+│       │   ├── __init__.py      # Separate ML public API
+│       │   ├── config.py        # MLModelConfig validation and defaults
+│       │   ├── data.py          # TrainingExample/Dataset and data validation
+│       │   ├── dependencies.py  # Lazy scikit-learn imports and pipeline builder
+│       │   ├── engine.py        # MLClassifier train/evaluate/predict/save/load
+│       │   ├── errors.py        # ML exception hierarchy
+│       │   ├── evaluation.py    # Stratified splitting and structured metrics
+│       │   ├── features.py      # Preprocessing-based feature tokens/analyzer
+│       │   ├── persistence.py   # Versioned artifact save/load validation
+│       │   └── results.py       # ClassProbability and PredictionResult
+│       └── anomaly/
+│           ├── __init__.py      # Separate anomaly public API
+│           ├── config.py        # AnomalyModelConfig validation and defaults
+│           ├── data.py          # ReferenceDataset validation and de-duplication
+│           ├── dependencies.py  # Lazy scikit-learn imports for anomaly scoring
+│           ├── engine.py        # AnomalyDetector fit/predict/evaluate/save/load
+│           ├── errors.py        # Anomaly exception hierarchy
+│           ├── evaluation.py    # Independently labelled anomaly evaluation
+│           ├── features.py      # Preprocessing tokens and TF-IDF profile features
+│           ├── persistence.py   # Versioned anomaly artifact save/load validation
+│           ├── results.py       # AnomalyResult, status, and decision semantics
+│           └── state.py         # Internal fitted profile state
 ├── tests/
+│   ├── conftest.py            # Deterministic synthetic ML/anomaly test fixtures
+│   ├── test_anomaly_core.py   # Config, data, features, inference, evaluation
+│   ├── test_anomaly_persistence.py  # Explicit anomaly save/load validation
+│   ├── test_anomaly_public_api.py  # Anomaly public API and workflow tests
 │   ├── test_default_rules.py  # Taxonomy and default rule library tests
 │   ├── test_evidence.py       # Classification evidence and ambiguity tests
+│   ├── test_ml_config_results.py  # ML config, results, and error hierarchy
+│   ├── test_ml_data.py        # ML training-data validation and preparation
+│   ├── test_ml_evaluation.py  # Stratified splitting and held-out metrics
+│   ├── test_ml_features.py    # Feature token extraction and preservation
+│   ├── test_ml_persistence.py # Explicit save/load and artifact validation
+│   ├── test_ml_public_api.py  # Public imports, dependency, integration tests
+│   ├── test_ml_training.py    # Supervised training, prediction, reproducibility
 │   ├── test_models.py         # FailureRecord tests
 │   ├── test_preprocessing.py  # Preprocessing tests
 │   ├── test_rules.py          # Rule engine and classification result tests
@@ -152,15 +196,31 @@ For runtime use only, without test dependencies:
 python -m pip install -e .
 ```
 
+### Optional Machine-Learning and Anomaly Dependencies
+
+The supervised ML engine in `fuckkit.ml` and the unsupervised anomaly-detection engine in `fuckkit.anomaly` are optional and share the same `ml` extra. The base install above still supports validation, preprocessing, the deterministic rule engine, the default taxonomy, and evidence APIs without scikit-learn. To enable ML training, evaluation, prediction, and artifact loading or anomaly fitting, detection, evaluation, and artifact loading, install the `ml` extra:
+
+```bash
+python -m pip install -e ".[ml]"
+```
+
+To install development/test dependencies together with ML dependencies:
+
+```bash
+python -m pip install -e ".[dev,ml]"
+```
+
+The only direct optional dependency is `scikit-learn>=1.5`; NumPy, SciPy, joblib, and other supporting packages are installed transitively by pip. In the local verification environment on **Python 3.15.2** (Windows), `pip install -e ".[dev,ml]"` installed `scikit-learn 1.10.0` from a native `cp315` Windows wheel. Base functionality, `import fuckkit`, `import fuckkit.ml`, and `import fuckkit.anomaly` do not import scikit-learn. If an ML operation is called without the `ml` extra installed, it raises `MLDependencyError`; if an anomaly operation requiring scikit-learn is called, it raises `AnomalyDependencyError`; both include the install command instead of failing obscurely. `requirements.txt` intentionally covers the base editable install and development/test tooling only; use the `ml` extra for ML and anomaly dependencies.
+
 ## Running the Tests
 
-Run the test suite from the repository root:
+Install `.[dev,ml]` to run the complete suite including all ML and anomaly training/evaluation/persistence tests, then run from the repository root:
 
 ```bash
 python -m pytest
 ```
 
-The suite covers input validation (`tests/test_validation.py`), the data models (`tests/test_models.py`), preprocessing (`tests/test_preprocessing.py`), the rule engine and classification results (`tests/test_rules.py`), the initial taxonomy and default rule library (`tests/test_default_rules.py`), and rule-match evidence and ambiguity reporting (`tests/test_evidence.py`).
+The suite covers input validation (`tests/test_validation.py`), the data models (`tests/test_models.py`), preprocessing (`tests/test_preprocessing.py`), the rule engine and classification results (`tests/test_rules.py`), the initial taxonomy and default rule library (`tests/test_default_rules.py`), and rule-match evidence and ambiguity reporting (`tests/test_evidence.py`). The ML tests cover training-data validation (`tests/test_ml_data.py`), feature extraction and technical-token preservation (`tests/test_ml_features.py`), configuration/result/exception validation (`tests/test_ml_config_results.py`), training and prediction (`tests/test_ml_training.py`), stratified splitting and held-out evaluation (`tests/test_ml_evaluation.py`), explicit persistence and artifact validation (`tests/test_ml_persistence.py`), and public imports, lazy optional-dependency behavior, rule-engine regression, and end-to-end workflow (`tests/test_ml_public_api.py`). The anomaly tests cover configuration, reference-data validation, feature extraction and technical-token preservation, fitting, reproducibility, inference, result semantics, separately labelled evaluation, explicit persistence and artifact validation, lazy optional-dependency behavior, independence from both classification engines, and public API/full workflow (`tests/test_anomaly_core.py`, `tests/test_anomaly_persistence.py`, `tests/test_anomaly_public_api.py`). Tests that require scikit-learn skip if the optional `ml` extra is not installed; the suite uses only deterministic synthetic fixtures and no internet access or external datasets.
 
 ## Usage
 
@@ -342,7 +402,7 @@ unmatched.selection_reason                          # 'No rule matched.'
 
 ## Preprocessing
 
-Preprocessing is implemented in `fuckkit.preprocessing` using only the Python standard library. It turns failure descriptions into deterministic structured representations consumed by the rule engine and future machine-learning stages. It does not classify failures, detect anomalies, or produce diagnoses.
+Preprocessing is implemented in `fuckkit.preprocessing` using only the Python standard library. It turns failure descriptions into deterministic structured representations consumed by the rule engine and the ML engine's feature extraction. It does not classify failures, detect anomalies, or produce diagnoses.
 
 ### Validation vs. Preprocessing
 
@@ -625,6 +685,524 @@ Custom categories remain free-form strings; only the built-in `DEFAULT_RULES` us
 
 The initial library provides a deterministic, explainable baseline for recognisable software and infrastructure failure wording. It distinguishes its scope from a future comprehensive rule system: it has only 30 lexical rules, no morphological or multilingual expansion, no negation parsing beyond explicit exclusions, no semantic inference, no confidence scores, and no domain-specific coverage beyond the cues listed above. A lexical match is evidence that the description contains the required terms; it does not prove the underlying root cause.
 
+## Machine Learning Classification
+
+Sprint 7 adds an optional, supervised machine-learning engine in `fuckkit.ml`; its public names are also re-exported from `fuckkit`. It is deliberately **separate** from the deterministic rule engine: it never invokes `RuleEngine`, never learns from rule-engine labels, does not combine rule and ML decisions, and performs no hybrid orchestration. It learns category patterns only from caller-supplied labelled descriptions using the existing eight-category `FailureCategory` taxonomy, and predictions come from the trained statistical model rather than hardcoded category mappings.
+
+### Preparing Labelled Training Data
+
+`TrainingExample` is an immutable record with two fields: `description` and `label`.
+
+- `TrainingExample.from_description(description, label)` validates immediately. The description is validated and trimmed by the existing `validate_description()` rules (type, non-empty, maximum length 10,000, at least one alphanumeric character). The label may be a `FailureCategory` member or its exact string value; surrounding whitespace is trimmed and the canonical lowercase string label is stored.
+- Direct `TrainingExample(description, label)` construction stores raw fields without validation, mirroring `FailureRecord`; `prepare_training_data()` always re-validates every record before use.
+- Supported labels are exactly the eight `FailureCategory` values: `network_connectivity`, `timeout`, `authentication_authorization`, `database_connectivity`, `resource_exhaustion`, `application_runtime`, `configuration`, and `input_data_validation`. Missing, empty, non-string, or unknown labels raise `InvalidLabelError`; invalid descriptions raise `InvalidTrainingExampleError`.
+- `prepare_training_data(examples)` accepts any iterable of `TrainingExample` records (not a single example or string), validates and trims every field, and returns an immutable `TrainingDataset` with `examples`, `duplicates_removed`, `size`, `labels`, and `class_counts`.
+- **Duplicate handling:** exact duplicates after validation (same canonical description and same label) are dropped, keeping the first occurrence and counting the removals in `duplicates_removed`. If the same validated description appears with two different labels, `ConflictingTrainingLabelsError` is raised rather than silently choosing a label.
+- **Minimum representation:** after de-duplication, at least **two distinct labels** and at least **two unique examples per label** are required (`MIN_DISTINCT_LABELS = 2`, `MIN_EXAMPLES_PER_CLASS = 2`). Empty input raises `EmptyTrainingDataError`; too few labels or under-represented labels raise `InsufficientTrainingDataError`.
+
+All examples in this README and the test suite are clearly marked synthetic demonstration data; FUCK ships no built-in real-world training dataset. Do not train on rule-engine output labels and present the resulting accuracy as independent ML performance.
+
+```python
+from fuckkit import FailureCategory, TrainingExample, prepare_training_data
+
+# Synthetic demonstration examples only — not real-world data.
+examples = [
+    TrainingExample.from_description(
+        "request timeout after 5000ms", FailureCategory.TIMEOUT
+    ),
+    TrainingExample.from_description(
+        "deadline exceeded while waiting", FailureCategory.TIMEOUT
+    ),
+    TrainingExample.from_description(
+        "database connection failed", FailureCategory.DATABASE_CONNECTIVITY
+    ),
+    TrainingExample.from_description(
+        "database unreachable", FailureCategory.DATABASE_CONNECTIVITY
+    ),
+]
+dataset = prepare_training_data(examples)
+
+dataset.size          # 4
+dataset.duplicates_removed  # 0
+dataset.labels        # ('database_connectivity', 'timeout')
+dataset.class_counts  # {'database_connectivity': 2, 'timeout': 2}
+```
+
+### Feature Extraction and Technical Tokens
+
+The ML engine does not replace the existing preprocessing pipeline. `extract_feature_tokens(source)` runs `preprocess(source)` (accepting `str` or `FailureRecord`), takes `PreprocessingResult.keywords`, and case-folds each whole token for case-insensitive learning. Stopwords are therefore removed and duplicate keywords collapse, while technical punctuation, digits, identifiers, and connectors inside a token remain intact. The trained pipeline uses this same feature extraction through a picklable analyzer.
+
+```python
+from fuckkit import extract_feature_tokens
+
+extract_feature_tokens(
+    "HTTP 404 ERR_CONNECTION_RESET SQLSTATE[08006] "
+    "NullPointerException timeout=5000ms 10.0.0.1"
+)
+# ('http', '404', 'err_connection_reset', 'sqlstate[08006]',
+#  'nullpointerexception', 'timeout=5000ms', '10.0.0.1')
+```
+
+Technical tokens are preserved as whole features rather than shattered into punctuation fragments. Case is normalized by case-folding (`HTTP` becomes `http`), which keeps features case-insensitive while preserving the token's identity. Invalid, empty, non-alphanumeric, or overly long inputs raise the same exceptions as preprocessing.
+
+### Model Configuration and Training
+
+`MLModelConfig` is an immutable, validated configuration for the scikit-learn `Pipeline`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `C` | `1.0` | Positive finite inverse regularization strength for logistic regression. Mapped internally to `alpha = 1 / C` on scikit-learn versions that expose `alpha`, otherwise passed as `C`. |
+| `max_features` | `None` | Optional positive maximum TF-IDF vocabulary size; `None` keeps all features observed in training. |
+| `ngram_range` | `(1, 1)` | Tuple `(min_n, max_n)` of positive ints with `min_n <= max_n`; token n-grams are expanded by the preprocessing-based analyzer. |
+| `class_weight` | `"balanced"` | `"balanced"` compensates for class imbalance by default; `None` uses unweighted logistic regression. |
+| `max_iter` | `1000` | Positive maximum solver iterations. |
+
+Unsupported configurations raise `ModelConfigurationError`. The pipeline is `TfidfVectorizer` (custom analyzer over preprocessing keywords) → `LogisticRegression` (`solver="lbfgs"`), stored as a reusable scikit-learn `Pipeline` and inspectable via `classifier.pipeline` after training.
+
+`MLClassifier(config=None)` starts untrained: `is_trained` is `False`, `classes` and `pipeline` are `None`, and calling `predict()` or `save()` raises `ModelNotTrainedError`. `fit(training_data, random_state=42)` validates and prepares the data, fits a new pipeline only on the supplied examples, and returns the classifier itself. Training never calls `RuleEngine` and never saves a model automatically. A failed validation or fit leaves any previously trained model state unchanged.
+
+```python
+from fuckkit import MLClassifier, MLModelConfig
+
+# Reusing the synthetic `dataset` from the previous example.
+model = MLClassifier(MLModelConfig(C=1.0, class_weight="balanced"))
+model.is_trained          # False
+model.fit(dataset, random_state=42)
+model.is_trained          # True
+model.classes             # ('database_connectivity', 'timeout')
+```
+
+`random_state` must be `None` or an int from `0` through `2**32 - 1`. Training and prediction are reproducible for the same dataset, configuration, and seed within the same Python/scikit-learn environment. The trained pipeline is fit on the classes present in the training data; if a taxonomy category is absent from training, it is not a model-supported output class. If the training descriptions produce no usable non-stopword feature tokens (for example, descriptions containing only stopwords), training raises `TrainingDataError` rather than leaking a raw scikit-learn error, and any previously trained model state is preserved.
+
+### Evaluation on Held-Out Data
+
+`fit_and_evaluate(training_data, test_size=0.25, random_state=42)` performs a reproducible stratified split, fits only on the training portion, and evaluates once on the held-out test portion. It returns an immutable `EvaluationResult` and leaves the classifier trained on the **training split** (it does not silently refit on the full dataset; call `fit()` on the full dataset when you want the final model). Training accuracy is never substituted for held-out accuracy.
+
+`EvaluationResult` exposes:
+
+- `train_size`, `test_size`, `random_state`, and `labels` (sorted labels aligned with per-class metrics and matrix axes).
+- `accuracy`.
+- `macro_precision`, `macro_recall`, `macro_f1` (unweighted per-class averages).
+- `weighted_precision`, `weighted_recall`, `weighted_f1` (support-weighted averages).
+- `per_class_metrics`: tuple of `PerClassMetrics(label, precision, recall, f1, support)`.
+- `confusion_matrix`: square integer matrix where rows are true labels and columns are predicted labels, both in `labels` order.
+
+Splitting uses scikit-learn's stratified shuffle with the supplied seed. `split_training_data(training_data, test_size=0.25, random_state=42)` exposes the same deterministic split directly (`TrainingSplit.train_examples`/`test_examples`). Datasets too small to place at least one example of every label in both the training and held-out portions raise `InsufficientEvaluationDataError`; no fabricated metrics are returned. Use `fit()` without evaluation if you only need to train. Default `class_weight="balanced"` and both macro/weighted metrics help account for class imbalance.
+
+### Prediction and Confidence Semantics
+
+`predict(source)` accepts a `str` or an existing `FailureRecord`, runs the input through existing validation/preprocessing, and returns an immutable `PredictionResult`:
+
+- `original_description`: preserved input description.
+- `category`: predicted taxonomy label.
+- `probabilities`: tuple of `ClassProbability(label, probability)` entries covering every class supported by the trained model, ordered by descending probability then ascending label.
+- `confidence`: property equal to the model probability assigned to the predicted `category`.
+- `probability_for(label)` and `as_dict()` helpers.
+
+Probabilities are model-relative estimates for the trained classes and sum to approximately 1. **Confidence is not a calibrated guarantee or a measure of real-world reliability.** It can be high even when a prediction is wrong, especially with sparse, noisy, duplicated, or unrepresentative training data; it is not a root-cause diagnosis. Real-world performance depends on training-data quality, quantity, diversity, and representativeness for the intended domain—not merely on the model's confidence value.
+
+Empty or whitespace-only descriptions raise `EmptyDescriptionError`, punctuation-only descriptions raise `NonAlphanumericDescriptionError`, overlong descriptions raise `DescriptionTooLongError` (all subclasses of `DescriptionValidationError`), and unsupported input types raise `TypeError`. Predictions are unavailable until the classifier is trained via `fit()`, `fit_and_evaluate()`, or `MLClassifier.load()`.
+
+### Explicit Save and Load
+
+`classifier.save(path, overwrite=False)` and `MLClassifier.load(path)` require an explicit filesystem path; there is no default location and nothing is auto-saved during training, evaluation, or prediction. Saving requires a trained classifier and an existing parent directory (parent directories are not created automatically). Existing files are never overwritten unless `overwrite=True` is explicitly supplied; otherwise `ModelSaveError` is raised and the file is left untouched. Writes use an exclusive create or an atomic temporary-file replacement.
+
+Artifacts have a versioned `FUCKML` header and contain the validated configuration plus the fitted scikit-learn `Pipeline` using Python pickle. Loading validates the header, format version, configuration, pipeline type, and supported class labels, raising `ModelLoadError` for missing, malformed, truncated, incompatible, or invalid artifacts. **Only load trusted local artifacts you created yourself:** pickle can execute arbitrary code, and artifact compatibility is tied to this package version, Python, and scikit-learn/library versions; compatibility across environments is not guaranteed. Loading also requires the optional `ml` extra (otherwise `MLDependencyError` is raised). Do not commit model artifacts to the repository; `.gitignore` excludes common local model artifact patterns, and examples use temporary directories.
+
+### End-to-End Executable Example (Synthetic Data)
+
+The following complete example is runnable after installing `.[ml]`. All descriptions are synthetic demonstration data, not real-world failure records. Output comments show the locally verified Python 3.15.2 / scikit-learn 1.10.0 results; exact probabilities and metrics can vary with data and library versions.
+
+```python
+from pathlib import Path
+import tempfile
+
+from fuckkit import (
+    FailureCategory,
+    MLClassifier,
+    MLModelConfig,
+    TrainingExample,
+    extract_feature_tokens,
+    prepare_training_data,
+)
+
+# Synthetic demonstration data only — not real-world data.
+labelled = [
+    ("SQLSTATE[08006] database connection failed on 10.0.0.5",
+     FailureCategory.DATABASE_CONNECTIVITY),
+    ("SQLSTATE[08006] database connection refused by server",
+     FailureCategory.DATABASE_CONNECTIVITY),
+    ("database connection failed during failover",
+     FailureCategory.DATABASE_CONNECTIVITY),
+    ("database unreachable while opening connection",
+     FailureCategory.DATABASE_CONNECTIVITY),
+    ("ERR_CONNECTION_RESET while reading response",
+     FailureCategory.NETWORK_CONNECTIVITY),
+    ("ERR_CONNECTION_RESET from peer 10.0.0.1",
+     FailureCategory.NETWORK_CONNECTIVITY),
+    ("HTTP 404 after connection refused by upstream",
+     FailureCategory.NETWORK_CONNECTIVITY),
+    ("network unreachable from worker host",
+     FailureCategory.NETWORK_CONNECTIVITY),
+    ("request timeout after 5000ms waiting",
+     FailureCategory.TIMEOUT),
+    ("timeout=5000ms exceeded during read",
+     FailureCategory.TIMEOUT),
+    ("gateway timeout waiting for response",
+     FailureCategory.TIMEOUT),
+    ("operation timed out before deadline",
+     FailureCategory.TIMEOUT),
+    ("NullPointerException in worker thread",
+     FailureCategory.APPLICATION_RUNTIME),
+    ("NullPointerException while handling request",
+     FailureCategory.APPLICATION_RUNTIME),
+    ("unhandled exception in background task",
+     FailureCategory.APPLICATION_RUNTIME),
+    ("traceback from application exception handler",
+     FailureCategory.APPLICATION_RUNTIME),
+]
+
+dataset = prepare_training_data(
+    [TrainingExample.from_description(text, label)
+     for text, label in labelled]
+)
+print(dataset.size, dataset.class_counts)
+# 16 {'application_runtime': 4, 'database_connectivity': 4,
+#     'network_connectivity': 4, 'timeout': 4}
+
+model = MLClassifier(MLModelConfig(C=1.0, class_weight="balanced"))
+evaluation = model.fit_and_evaluate(
+    dataset, test_size=0.25, random_state=42
+)
+print(evaluation.train_size, evaluation.test_size)
+# 12 4
+print(evaluation.accuracy, evaluation.macro_f1)
+# 0.75 0.6666666666666666  (held-out; verified environment)
+print(evaluation.confusion_matrix)
+# ((1, 0, 0, 0), (0, 1, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))
+
+unseen = "SQLSTATE[08006] database connection failed after migration"
+prediction = model.predict(unseen)
+print(prediction.category)
+# database_connectivity
+print(round(prediction.confidence, 4))
+# 0.4388  (illustrative model probability; not real-world reliability)
+print([(entry.label, round(entry.probability, 4))
+       for entry in prediction.probabilities])
+# [('database_connectivity', 0.4388), ('timeout', 0.2185),
+#  ('network_connectivity', 0.1715), ('application_runtime', 0.1712)]
+
+print(extract_feature_tokens(
+    "HTTP 404 ERR_CONNECTION_RESET SQLSTATE[08006] "
+    "NullPointerException timeout=5000ms 10.0.0.1"
+))
+# ('http', '404', 'err_connection_reset', 'sqlstate[08006]',
+#  'nullpointerexception', 'timeout=5000ms', '10.0.0.1')
+
+with tempfile.TemporaryDirectory() as directory:
+    artifact = Path(directory) / "failure-classifier.fuckml"
+    model.save(artifact)  # explicit path; never saved automatically
+    restored = MLClassifier.load(artifact)
+    restored_prediction = restored.predict(unseen)
+    print(restored_prediction.category)
+    # database_connectivity
+
+# To deliberately replace an existing file, pass overwrite=True:
+# model.save(artifact, overwrite=True)
+# Without overwrite=True an existing file raises ModelSaveError.
+```
+
+### ML Errors and Limitations
+
+All ML-specific exceptions inherit from `MLError`; `MLDependencyError` is also an `ImportError`, `TrainingDataError` and `ModelConfigurationError` are `ValueError` subclasses, `ModelNotTrainedError`/`PredictionError` are `RuntimeError` subclasses, and `ModelSaveError`/`ModelLoadError` are `ModelPersistenceError` (`OSError`) subclasses.
+
+ML-specific limitations:
+
+- The ML engine is independent of the rule engine; there is no hybrid decision logic, rule/ML voting, or orchestration.
+- Only the eight built-in taxonomy labels are supported, and every class present in the evaluation split must have enough examples for both stratified portions; tiny datasets are rejected explicitly.
+- Features are deterministic whole-token TF-IDF features from existing preprocessing (with optional token n-grams). There are no embeddings, semantic inference, stemming/lemmatization beyond existing preprocessing, or cross-lingual modeling.
+- Class probabilities are uncalibrated model outputs. `PredictionResult.confidence` is only the probability of the predicted category under that model, not a guarantee, severity score, or root-cause claim. Validate performance on representative real-world labelled data before relying on it.
+- The engine has no anomaly detection, anomaly scoring, root-cause analysis, remediation, monitoring, external API/database integration, incremental/online learning, batch prediction API, or automatic model management.
+- Model artifacts are local trusted-only pickle-based files; they may not load across incompatible Python/scikit-learn/library versions and must never be loaded from untrusted sources.
+- No model artifacts are generated automatically or committed; saving always uses an explicit path.
+
+## Anomaly Detection
+
+Sprint 8 adds an optional, unsupervised anomaly-detection engine in `fuckkit.anomaly`; its public names are also re-exported from `fuckkit`. Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 and all subsequent work remain planned/not started and separately authorized. The engine is an independently usable subsystem: it never invokes `RuleEngine` or `MLClassifier`, never uses classification labels or classification confidence, and has no combined classification/anomaly decision logic. It accepts failure descriptions through the existing validation and preprocessing pipeline, learns a reference profile from unlabelled descriptions, and flags descriptions that deviate significantly from that profile. It shares the optional `ml` extra (`scikit-learn>=1.5`) with the ML engine, and scikit-learn is imported lazily only when fitting, scoring, evaluating, or loading an artifact.
+
+### What "Anomaly" Means Here
+
+An anomaly in FUCK is **a description that looks statistically unusual relative to the caller-supplied reference dataset**. The reference dataset defines the baseline distribution; "unusual" is therefore relative to that profile, not an absolute property of a failure description.
+
+- Fitting is **unsupervised**: no category labels, anomaly labels, or root-cause labels are required or accepted during fitting.
+- An anomaly flag does **not** mean the description is erroneous, dangerous, harmful, severe, high-impact, likely to recur, or a root cause. An unusual description can be harmless, and a familiar description can still be a serious failure.
+- No classification engine is consulted. Rule-engine matches, ML class probabilities, and ML confidence are never used as anomaly labels or combined with anomaly scores.
+- The reference dataset should represent the "normal" baseline you care about. If it is unrepresentative, tiny, or dominated by one kind of description, anomaly results reflect that baseline rather than any universal notion of abnormality.
+
+**Difference from classification and root-cause analysis:** Classification (`RuleEngine` and `MLClassifier`) assigns a named category or rule match using explicit rules or labelled examples. Anomaly detection produces no category; it learns only from unlabelled reference descriptions and returns a binary normal/unusual status plus a relative deviation score. Root-cause analysis and explanation are not implemented in FUCK yet; neither rule matches, ML probabilities, nor anomaly scores identify why a failure happened or what caused it.
+
+### Reference Data
+
+`prepare_reference_data(reference_data)` validates and prepares unlabelled reference descriptions and returns an immutable `ReferenceDataset`:
+
+- `reference_data` must be an **iterable** of `str` and/or `FailureRecord` values, or an existing `ReferenceDataset` (not a single string or record). Invalid outer types raise `TypeError`.
+- Every description is validated with the existing `validate_description()` rules (non-empty, at most 10,000 characters, at least one alphanumeric character) and trimmed. Invalid entries raise `InvalidReferenceDescriptionError`.
+- **Duplicate handling is deterministic:** exact duplicates after validation are removed, keeping the first occurrence in input order, and the count is recorded in `duplicates_removed`. Re-preparing a `ReferenceDataset` removes nothing further.
+- At least **5 unique descriptions** are required by preparation (`MIN_REFERENCE_DESCRIPTIONS = 5`) so that the baseline profile has meaningful structure. No descriptions raise `EmptyReferenceDataError`; too few unique descriptions raise `InsufficientReferenceDataError`.
+- `ReferenceDataset` exposes `descriptions` (tuple in first-occurrence order), `duplicates_removed`, `size`, and `len(dataset)`. These describe exact-string preparation only.
+- **Fit-time token-equivalence de-duplication:** `fit()` additionally tokenizes every prepared description, rejects any description that produces no usable feature tokens with `AnomalyFeatureError`, canonicalizes each token sequence as an order-insensitive multiset (`tuple(sorted(tokens))`), and keeps the first occurrence deterministically. At least **5 token-distinct effective descriptions** must remain, otherwise `InsufficientReferenceDataError` is raised. This effective count is exposed as `detector.reference_size` and on every `AnomalyResult`, and is used for `max_samples` validation, calibration fold count, the out-of-vocabulary weight, derived thresholds, and persistence. `ReferenceDataset.size` remains the exact-unique prepared count and may be larger than the effective count.
+
+All reference data must come from the caller. The package ships no fabricated or built-in real-world reference dataset; every example in this README and the test suite is clearly labelled synthetic demonstration data.
+
+```python
+from fuckkit import FailureRecord, prepare_reference_data
+
+# Synthetic demonstration descriptions only — not real-world data.
+dataset = prepare_reference_data(
+    [
+        "HTTP 503 from gateway while routing request to catalog service",
+        FailureRecord.from_description(
+            "HTTP 502 from gateway while routing request to orders service"
+        ),
+        "HTTP 504 from gateway while waiting for inventory service",
+        "HTTP 500 from catalog service while loading product page",
+        "HTTP 429 from gateway while rate limiting client requests",
+        "HTTP 503 from gateway while routing request to catalog service",
+    ]
+)
+dataset.size                 # 5
+dataset.duplicates_removed   # 1
+```
+
+### Feature Extraction and Token Preservation
+
+The anomaly engine reuses the existing preprocessing and feature conventions rather than replacing them. `extract_anomaly_feature_tokens(source)` accepts a `str` or `FailureRecord`, runs the existing `preprocess()` pipeline, takes `PreprocessingResult.keywords`, and case-folds each whole token. Stopwords are removed and duplicate keywords collapse, while technical punctuation, digits, identifiers, and connectors inside a token stay intact:
+
+```python
+from fuckkit import extract_anomaly_feature_tokens
+
+extract_anomaly_feature_tokens(
+    "HTTP 404 ERR_CONNECTION_RESET SQLSTATE[08006] "
+    "NullPointerException timeout=5000ms 10.0.0.1"
+)
+# ('http', '404', 'err_connection_reset', 'sqlstate[08006]',
+#  'nullpointerexception', 'timeout=5000ms', '10.0.0.1')
+```
+
+Case is normalized by case-folding (`HTTP 404` contributes `http` and `404`), preserving token identity while making matching case-insensitive. Technical terms such as `HTTP 404`, `ERR_CONNECTION_RESET`, `SQLSTATE[08006]`, `NullPointerException`, `timeout=5000ms`, and `10.0.0.1` are preserved as whole tokens rather than split into punctuation fragments.
+
+Feature extraction and scoring work as follows:
+
+1. **One shared TF-IDF space.** During `fit()`, a single TF-IDF vectorizer is fitted over the effective token-distinct, preprocessed, case-folded reference token sequences using a picklable analyzer (tokens are pre-encoded so scikit-learn does not preprocess them a second time). The fitted vectorizer is retained in the detector and shared by calibration folds, final training, and prediction.
+2. **Two bounded profile features.** Let `N` be the effective token-distinct reference count and `w_unseen = log(1 + N) + 1`. For a description with tokens and per-token counts `n_t`, a vocabulary token has known contribution `a_t = n_t * idf_t`, while an unseen token occupies an implicit orthogonal out-of-vocabulary subspace with weight `n_t * w_unseen`. Let `r_K^2 = sum(a_t^2)` over known tokens, `r_U^2 = sum((n_t * w_unseen)^2)` over unseen tokens, `R = sqrt(r_K^2 + r_U^2)`, and `d_K = sum(a_t * c_t)` over known tokens, where `c` is the normalized full-reference TF-IDF centroid. Each description is summarized by:
+   - `centroid_novelty = 1 - clip(d_K / R, 0, 1)`, or `1` when `R = 0`. Training features for each fitted centroid and inference features use the same full-centroid transform; there is no leave-one-out construction. Because unseen tokens enlarge `R` without changing `d_K`, out-of-vocabulary content cannot reduce centroid novelty by diluting only the known-token vector.
+   - `token_rarity = clip(sum_t w_R(t) / (len(tokens) * w_unseen), 0, 1)`, where `w_R(t)` is `a_t` for a known token and `n_t * w_unseen` for an unseen token. Unseen tokens contribute the full unseen weight, so adding unseen tokens cannot decrease token rarity.
+3. **Reused transformation.** Prediction transforms the description with the already fitted vectorizer, vocabulary, IDF weights, centroid, and same feature function. No new vectorizer or model is ever fitted during `predict()`; training and inference transformations match exactly. The vectorizer never sees raw unvalidated input.
+
+Because preprocessing collapses duplicate keywords, token counts are normally one per extracted keyword; the formulas above are defined for token counts generally. The description's **profile novelty** is `max(centroid_novelty, token_rarity)`. Both profile features are also the two-dimensional input to the isolation forest.
+
+### Model Configuration
+
+`AnomalyModelConfig` is an immutable, validated configuration that exposes only the project-level parameters and hides unnecessary scikit-learn details:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `n_estimators` | `100` | Positive integer number of isolation trees. |
+| `max_samples` | `"auto"` | `"auto"`, a positive integer, or a finite float in `(0, 1]` controlling the sample size per tree. An integer larger than the effective token-distinct reference count is rejected at `fit()` time with `AnomalyConfigurationError`; calibration-fold forests cap an integer limit to their smaller training-fold size. |
+| `contamination` | `0.05` | `"auto"` or a finite number in `(0, 0.5]` giving the nominal upper-tail fraction of the out-of-fold combined calibration distribution used to select one joint threshold. The conservative default is `0.05`. With `"auto"`, the threshold is the maximum out-of-fold combined calibration score. This is a nominal calibration target, not a guaranteed real-world false-positive rate. |
+| `random_state` | `42` | `None` or an integer from `0` through `2**32 - 1`; with a fixed seed, fitting and prediction are reproducible for the same data, configuration, and library environment. |
+
+Invalid values raise `AnomalyConfigurationError` (a `ValueError` subclass). The default seed is also exposed as `DEFAULT_ANOMALY_RANDOM_STATE = 42`. The detector performs no automatic hyperparameter tuning.
+
+### Fitting and Detection
+
+`AnomalyDetector(config=None)` starts untrained: `is_trained` is `False`, and `reference_size`, `vocabulary_size`, `score_threshold`, `isolation_threshold`, and `novelty_threshold` are `None`. `fit(reference_data)` validates and prepares the reference dataset through `prepare_reference_data()`, collapses token-equivalent descriptions deterministically, verifies that at least five effective descriptions remain and that every description yields usable feature tokens, lazily imports the optional dependencies, fits the shared TF-IDF space, runs deterministic cross-fitted calibration, fits the final full-reference profile and scikit-learn `IsolationForest`, validates all scales and thresholds, and only then stores the fitted state. Fitting is fully unsupervised and never modifies or consults classification engines. A failed validation, calibration, or fit preserves any previously fitted state; invalid/non-finite/non-positive component medians or thresholds raise `AnomalyFitError` without an epsilon tolerance.
+
+How cross-fitted calibration and the final decision score are computed:
+
+1. **Deterministic folds.** With effective count `N`, the fold count is `K = min(5, N)`. Description indices are zero-based: fold `k` for `k = 0, ..., K - 1` contains every zero-based index `i` with `i mod K == k` (equivalently, for one-based fold number `f = 1, ..., K` and one-based description index `i = 1, ..., N`, `(i - 1) mod K == f - 1`), giving `K` deterministic folds with no shuffle.
+2. **Out-of-fold models.** Each fold uses the same shared vectorizer and fits its own IsolationForest on its training fold's profile features, which use a normalized full centroid built only from that fold's training rows. Integer `max_samples` values larger than a fold's training size are capped for that fold. Each fold's two normalization scales are the medians of its training-fold isolation scores (`-score_samples`) and training-fold profile novelties; both medians must be finite and strictly positive. Held-out fold descriptions are scored with that fold's centroid and forest, and their combined score is `max(fold_isolation / fold_isolation_median, fold_novelty / fold_novelty_median)`.
+3. **Joint threshold `T`.** The `N` held-out combined scores form the out-of-fold calibration distribution. For numeric `contamination`, let `k = min(N, ceil((N + 1) * (1 - contamination)))`; `T` is the `k`-th ascending out-of-fold score (one-based, i.e. sorted index `k - 1`), so tied scores are handled deterministically by order statistics. With `contamination="auto"`, `T` is the maximum out-of-fold combined score. `T` must be finite and positive.
+4. **Final profile and derived thresholds.** The final model is fitted on all `N` effective reference descriptions using their full-reference centroid and the configured `max_samples`. Final component medians are the median of the final model's reference isolation scores and the median of the final reference profile novelties. The public thresholds are derived from the same joint threshold: `isolation_threshold = final_isolation_median * T` and `novelty_threshold = final_novelty_median * T`. Both must be finite and positive.
+5. **Decision score.** For any description, `isolation_score = -IsolationForest.score_samples(features)` and `profile_novelty = max(centroid_novelty, token_rarity)`. The final normalized score is:
+
+```text
+anomaly_score = max(
+    isolation_score / isolation_threshold,
+    profile_novelty / novelty_threshold,
+)
+              = max(isolation_score / final_isolation_median,
+                    profile_novelty / final_novelty_median) / T
+```
+
+`score_threshold` is always `1.0`, and `status` is `AnomalyStatus.ANOMALY` exactly when `anomaly_score > 1.0` (equality is `NORMAL`). The combined score lets the transparent TF-IDF novelty boundary catch out-of-vocabulary or highly unfamiliar descriptions even when the two-feature isolation forest alone is uncertain, while the isolation forest contributes multivariate isolation evidence.
+
+**Calibration scope:** `contamination` is a nominal upper-tail setting on the cross-fitted calibration scores, not a formal finite-sample confidence guarantee or a guaranteed real-world false-positive rate for the deployed final model. The folds use smaller/different training centroids and forests than the final model, the shared vectorizer was fitted over all effective references, and the final model is scored on the same references it was fitted on. Calibration quality depends on the reference descriptions being exchangeable with future queries from the intended baseline distribution. Out-of-vocabulary text, distribution shift, duplicates, tiny or homogeneous references, and tied/degenerate component scores can all make actual anomaly rates differ substantially from the nominal `contamination` value.
+
+`predict(source)` accepts a `str` or `FailureRecord`, validates and preprocesses it through the existing pipeline, transforms it with the fitted profile, and returns an immutable `AnomalyResult`:
+
+- `original_description`: the caller's original description.
+- `status`: `AnomalyStatus.NORMAL` or `AnomalyStatus.ANOMALY`.
+- `is_anomaly`: boolean property derived from `status`.
+- `anomaly_score`: dimensionless normalized deviation; higher means more unusual relative to the reference profile.
+- `score_threshold`: always `1.0`.
+- `config`, `reference_size`, and `algorithm` (`"tfidf_profile_isolation_forest"`).
+- Component diagnostics for inspection: `isolation_score`, `isolation_threshold`, `profile_novelty`, and `novelty_threshold`.
+
+**Score interpretation:** `anomaly_score` is a model-relative, dimensionless deviation score, not a probability. A value of `1.2` means one component exceeded its jointly calibrated decision boundary by 20%; it does not mean a 20% chance of failure, and it is not a severity score, business-impact estimate, failure-likelihood estimate, or root-cause diagnosis. The `AnomalyResult` intentionally provides no probability, confidence, category, or severity field.
+
+Inference errors are explicit: calling `predict()` on an untrained detector raises `AnomalyModelNotTrainedError`; unsupported input types raise `TypeError`; invalid descriptions raise the existing `DescriptionValidationError` subclasses; descriptions with no usable non-stopword tokens or failed feature transformation raise `AnomalyFeatureError`; invalid model output raises `AnomalyPredictionError`; and missing scikit-learn raises `AnomalyDependencyError` (also an `ImportError`) with the `.[ml]` install command. Detectors can be trained and used without either `RuleEngine` or `MLClassifier` being imported or invoked.
+
+### Explicit Save and Load
+
+`detector.save(path, overwrite=False)` and `AnomalyDetector.load(path)` require an explicit filesystem path. Nothing is saved automatically, there is no default location, and repository model artifacts are never generated. Saving requires a trained detector and an existing parent directory (parent directories are not created automatically).
+
+- Existing files are protected by default: `save()` raises `AnomalySaveError` and leaves the file untouched unless `overwrite=True` is explicitly supplied. New files use exclusive creation; explicit overwrites write a temporary file in the same directory and atomically replace the target where the platform supports it, cleaning up the temporary file on failure.
+- Artifacts start with the header `FUCKANOMALY\n2\n` and contain a pickled payload with exactly `format_version`, `config`, and `state` entries (`vectorizer`, `model`, `centroid`, `reference_size`, `isolation_threshold`, `novelty_threshold`). Here `reference_size` is the effective token-distinct count. Format version 1 artifacts are explicitly incompatible and rejected with `AnomalyLoadError` before deserialization. The format is versioned separately from ML's `FUCKML` format.
+- Loading validates the header, format version, payload shape, configuration, fitted vectorizer (type, vocabulary, IDF weights), isolation-forest type and fitted attributes, centroid shape/normalization, reference size, and positive finite thresholds. Missing, truncated, corrupted, incompatible (including version 1), or invalid artifacts raise `AnomalyLoadError`; missing scikit-learn raises `AnomalyDependencyError`.
+- **Only load trusted local artifacts you created yourself.** Artifacts use Python pickle, which can execute arbitrary code during deserialization. Compatibility is tied to this package version, Python, and supporting library versions and is not guaranteed across environments. Do not commit artifacts; `.gitignore` excludes `*.fuckanomaly` and related local model artifact patterns.
+
+### Evaluation with Independent Labels
+
+The detector is unsupervised and its cross-fitted threshold calibration does not require held-out labels. Consequently there is **no held-out accuracy metric available without independently labelled examples**, and the engine does not manufacture classification metrics from training scores, calibration folds, reference membership, classification predictions, or rule-engine labels. Cross-fitted calibration is part of fitting and is not an evaluation metric; reference descriptions fitted into the profile are not a held-out test set.
+
+When—and only when—you have a separate collection of examples with independently known binary anomaly labels (for example, manual review or an external incident log), `detector.evaluate(examples)` or `evaluate_anomaly_detector(detector, examples)` computes structured metrics without refitting the detector or tuning its threshold:
+
+- `AnomalyEvaluationExample(description, is_anomaly)` is an immutable pair; `AnomalyEvaluationExample.from_description(description, is_anomaly)` validates immediately. Labels must be real booleans and must be independent of the detector being evaluated and of classification-engine outputs. Direct construction is re-validated during evaluation.
+- Identical descriptions with identical labels are de-duplicated deterministically; conflicting labels for the same validated description raise `AnomalyEvaluationDataError`. Empty input raises `EmptyAnomalyEvaluationDataError`; malformed entries raise `InvalidAnomalyEvaluationExampleError`; lacking either a normal or an anomalous example raises `InsufficientAnomalyEvaluationDataError` so score-ranking metrics are meaningful.
+- Each example is scored through the normal `predict()` path with the existing score threshold (`1.0`). The anomalous class (`is_anomaly=True`) is positive.
+- `AnomalyEvaluationResult` exposes `example_count`, `normal_count`, `anomaly_count`, `precision`, `recall`, `f1`, `roc_auc`, `average_precision`, `score_threshold`, and `confusion_matrix`. Confusion-matrix rows are true labels and columns are predicted labels, both ordered `(normal, anomaly)`, so the tuple is `((tn, fp), (fn, tp))`. ROC-AUC and average precision use the continuous `anomaly_score`.
+
+Metrics only describe the supplied labelled examples under the supplied reference profile and threshold. Controlled synthetic fixtures in the tests verify metric computation and score ordering; they are not evidence of real-world anomaly-detection accuracy. Real deployment requires representative reference data and representative, independently labelled evaluation data.
+
+### End-to-End Executable Example (Synthetic Data)
+
+The following complete example is runnable after installing `.[ml]`. Every description is synthetic demonstration data, not real-world failure data. Commented outputs were verified locally with Python 3.15.2 and scikit-learn 1.10.0; exact floating-point values can vary slightly across library versions.
+
+```python
+from pathlib import Path
+import tempfile
+
+from fuckkit import (
+    AnomalyDetector,
+    AnomalyEvaluationExample,
+    AnomalyModelConfig,
+    extract_anomaly_feature_tokens,
+    prepare_reference_data,
+)
+
+# Synthetic demonstration baseline only — not real-world failure data.
+references = [
+    "HTTP 503 from gateway while routing request to catalog service",
+    "HTTP 502 from gateway while routing request to orders service",
+    "HTTP 504 from gateway while waiting for inventory service",
+    "HTTP 500 from catalog service while loading product page",
+    "HTTP 500 from orders service while loading checkout page",
+    "HTTP 503 from search service while indexing catalog",
+    "HTTP 429 from gateway while rate limiting client requests",
+    "HTTP 401 from gateway while checking authentication token",
+    "HTTP 403 from gateway while checking authorization scope",
+    "HTTP 404 from catalog service while loading missing product",
+    "HTTP 404 from orders service while loading missing invoice",
+    "HTTP 404 from gateway while routing unknown endpoint",
+]
+dataset = prepare_reference_data(references)
+print(dataset.size, dataset.duplicates_removed)
+# 12 0
+
+detector = AnomalyDetector(AnomalyModelConfig(random_state=42)).fit(dataset)
+print(detector.is_trained, detector.reference_size, detector.vocabulary_size)
+# True 12 37
+print(
+    detector.score_threshold,
+    round(detector.isolation_threshold, 4),
+    round(detector.novelty_threshold, 4),
+)
+# 1.0 0.7464 0.8565
+
+for description in [
+    "HTTP 404 from catalog service while loading missing product",
+    "HTTP 503 from gateway while routing request to billing service",
+    "ERR_CONNECTION_RESET while reading upstream response",
+    "SQLSTATE[08006] database connection failed to host 10.0.0.1",
+]:
+    result = detector.predict(description)
+    print(
+        result.status.value,
+        round(result.anomaly_score, 4),
+        round(result.isolation_score, 4),
+        round(result.profile_novelty, 4),
+        description,
+    )
+# normal 0.6715 0.5012 0.5046 HTTP 404 from catalog service while loading missing product
+# normal 0.6357 0.4574 0.5445 HTTP 503 from gateway while routing request to billing service
+# anomaly 1.1095 0.6729 0.9503 ERR_CONNECTION_RESET while reading upstream response
+# anomaly 1.1675 0.6729 1.0 SQLSTATE[08006] database connection failed to host 10.0.0.1
+
+print(extract_anomaly_feature_tokens(
+    "HTTP 404 ERR_CONNECTION_RESET SQLSTATE[08006] "
+    "NullPointerException timeout=5000ms 10.0.0.1"
+))
+# ('http', '404', 'err_connection_reset', 'sqlstate[08006]',
+#  'nullpointerexception', 'timeout=5000ms', '10.0.0.1')
+
+# Labels below are synthetic and independent of the detector; they only
+# demonstrate the optional evaluation API.
+evaluation = detector.evaluate([
+    AnomalyEvaluationExample.from_description(
+        "HTTP 503 from gateway while routing request to billing service", False
+    ),
+    AnomalyEvaluationExample.from_description(
+        "HTTP 404 from catalog service while loading missing product", False
+    ),
+    AnomalyEvaluationExample.from_description(
+        "ERR_CONNECTION_RESET while reading upstream response", True
+    ),
+    AnomalyEvaluationExample.from_description(
+        "SQLSTATE[08006] database connection failed to host 10.0.0.1", True
+    ),
+    AnomalyEvaluationExample.from_description(
+        "NullPointerException in billing worker after timeout=5000ms", True
+    ),
+])
+print(evaluation.example_count, evaluation.confusion_matrix)
+# 5 ((2, 0), (0, 3))
+print(
+    round(evaluation.precision, 4),
+    round(evaluation.recall, 4),
+    round(evaluation.f1, 4),
+)
+# 1.0 1.0 1.0
+print(round(evaluation.roc_auc, 4), round(evaluation.average_precision, 4))
+# 1.0 1.0
+
+with tempfile.TemporaryDirectory() as directory:
+    artifact = Path(directory) / "failure-anomaly.fuckanomaly"
+    detector.save(artifact)  # explicit path; never saved automatically
+    restored = AnomalyDetector.load(artifact)
+    query = "ERR_CONNECTION_RESET while reading upstream response"
+    print(restored.predict(query) == detector.predict(query))
+    # True
+
+# To deliberately replace an existing file, pass overwrite=True:
+# detector.save(artifact, overwrite=True)
+# Without overwrite=True an existing file raises AnomalySaveError.
+```
+
+### Anomaly Errors and Limitations
+
+All anomaly-specific exceptions inherit from `AnomalyError`. `AnomalyDependencyError` is also an `ImportError`; `AnomalyConfigurationError`, `ReferenceDataError` (with `EmptyReferenceDataError`, `InvalidReferenceDescriptionError`, `InsufficientReferenceDataError`), `AnomalyFeatureError`, and `AnomalyEvaluationDataError` (with its specific subclasses) are also `ValueError` subclasses; `AnomalyFitError`, `AnomalyModelNotTrainedError`, and `AnomalyPredictionError` are also `RuntimeError` subclasses; and `AnomalySaveError`/`AnomalyLoadError` derive from `AnomalyPersistenceError` (also `OSError`).
+
+Anomaly-specific limitations and scope boundaries:
+
+- The engine only detects **deviation from the supplied reference profile**. It has no notion of correctness, danger, severity, business impact, failure likelihood, or root cause, and it cannot tell whether an unusual description is desirable or harmful. Reference-data quality and representativeness determine what counts as anomalous.
+- It is deliberately **not** a root-cause analyzer, remediation system, monitoring service, real-time alerting system, or hybrid classification/anomaly decision engine. There is no combined classification and anomaly decision logic, no alert dispatching, no background monitoring, and no automated action.
+- Features are lexical, deterministic whole-token TF-IDF profile features over existing preprocessing. There are no embeddings, semantic inference, stemming/lemmatization beyond existing preprocessing, multilingual expansion, or sequence modeling. Descriptions that are semantically similar but lexically disjoint may be scored as unusual, while lexically familiar descriptions may be scored as normal regardless of meaning. The implicit orthogonal out-of-vocabulary subspace ensures unseen tokens cannot lower `centroid_novelty` or `token_rarity` relative to the same known-token content, but it does not make every out-of-vocabulary description an anomaly: the calibrated threshold depends on reference scale and homogeneity, and a high threshold can leave all-unseen descriptions normal. Conversely, unseen tokens (for example a new numeric ID or slot in an otherwise homogeneous baseline) can dominate lexical novelty and be flagged.
+- Cross-fitted calibration is nominal, not a formal finite-sample false-positive guarantee. Out-of-fold models use smaller training folds and centroids than the final model; the shared vectorizer is fitted over all effective references; and the final model is scored against references it was fitted on. Thresholds assume reference and query descriptions are exchangeable with the intended baseline distribution; distribution shift, tiny or homogeneous baselines, token-equivalent duplicates, tied calibration scores, and lexical out-of-vocabulary effects can make actual anomaly rates differ substantially from nominal `contamination`. The minimum of five token-distinct effective descriptions is a validity floor, not a guarantee of a representative baseline.
+- Evaluation metrics require independently labelled examples; without them the correct statement is that held-out anomaly performance is unknown, not that the detector is accurate. The engine produces no fabricated accuracy, precision, recall, ROC-AUC, or training-score substitutes, and does not tune thresholds during evaluation. Cross-fitted calibration scores are not evaluation metrics.
+- Anomaly artifacts are trusted-local pickle-based files (format version 2; version 1 artifacts are rejected) and may not load across incompatible Python/scikit-learn/library versions. No artifact is generated automatically, and nothing is committed.
+- There is no batch scoring API, incremental/online fitting, streaming detector, persistence of reference descriptions themselves, or real-world reference dataset included in the package.
+
 ## Input Constraints
 
 `validate_description(description: str) -> str` applies the following rules:
@@ -660,16 +1238,18 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 
 ## Current Limitations
 
-- Inputs are plain-text failure descriptions only. File uploads, API endpoints, databases, persistence, and external integrations do not exist.
-- Only validation, the `FailureRecord` model, deterministic preprocessing, the rule engine foundation, the bounded initial taxonomy/default rules, and rule-match evidence are implemented. The default library is intentionally small and is not a comprehensive rule system or root-cause catalogue.
+- Failure inputs are plain-text descriptions only. File uploads, API endpoints, databases, and external integrations do not exist. ML and anomaly model artifacts can be persisted only through explicit local `save()`/`load()` calls; there is no default model location or automatic persistence.
+- Validation, the `FailureRecord` model, deterministic preprocessing, the rule engine foundation, the bounded initial taxonomy/default rules, rule-match evidence, and the optional independent supervised ML engine are implemented. The optional independent unsupervised anomaly-detection engine is also implemented, so Sprints 1–8 are implemented; Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 and all subsequent work remain planned/not started and separately authorized. The default rule library is intentionally small and is not a comprehensive rule system or root-cause catalogue. The ML engine uses only the eight built-in taxonomy labels and requires sufficiently represented labelled data; the anomaly engine learns only from caller-supplied unlabelled reference descriptions; no built-in real-world dataset exists for either engine.
 - Preprocessing is lexical and deterministic, not statistical: there is no stemming, lemmatization, spell correction, part-of-speech tagging, named-entity recognition, embeddings, or language model.
 - The tokenizer is regular-expression based and is not a programming-language parser. Punctuation outside the connector set separates tokens, so complex URLs, Windows-style paths, and contractions such as `doesn't` may split; writing systems without word separators (for example Chinese or Japanese) remain one token per uninterrupted run. Separating punctuation is dropped from tokens but retained in `normalized_description`.
 - `DEFAULT_STOPWORDS` covers common English function words only; pass custom stopwords for other languages or domains. Keyword deduplication is case-insensitive and keeps the first spelling.
 - Classification uses caller-supplied or default explicit rules with exact whole-token, case-insensitive matching. There are no wildcards, regular expressions, stemming, negation parsing, or natural-language inference. The highest-precedence matching rule is selected for `category` and `matched_rule_id`, while all matching rules remain available in `matches`.
 - Custom rule category names are free-form strings and are not validated against `FailureCategory` (only the built-in `DEFAULT_RULES` use taxonomy values); rule IDs are only checked for uniqueness within a `RuleEngine`. Rules are manually authored and immutable. The built-in taxonomy is deliberately bounded to eight categories and 30 rules and does not cover many failure domains or phrasings.
 - Rule-match evidence is limited to actual observed tokens, supporting `matched_tokens`, ordered matches, and deterministic `selection_reason` text. A match or high priority does not establish probability, severity, or root cause, and different categories may share lexical cues. Unmatched results include actual `observed_tokens` but do not report near-miss rules or which rules were blocked by exclusions. For manually constructed results whose stored matches are not ordered by engine precedence, `selection_reason` identifies only the first stored entry.
-- No confidence scoring, anomaly detection, root-cause analysis, machine-learning analysis, or broader diagnostic explanation features are implemented. Rule-precedence explanations are not causal diagnoses.
-- The `fuck` CLI entry point exists but only prints a placeholder notice; `cli.py` is otherwise a placeholder.
+- No root-cause analysis/explanation, automated remediation, monitoring infrastructure, real-time monitoring service, alerting infrastructure, hybrid rule/ML/anomaly orchestration, combined classification/anomaly decision engine, or broader diagnostic explanation feature is implemented. Rule-precedence explanations are not causal diagnoses. ML predictions expose model-relative class probabilities and a confidence property (the probability assigned to the predicted category), but these are not calibrated real-world reliability, severity, or root-cause claims; real-world performance depends on training-data quality, quantity, diversity, and representativeness. Anomaly results describe deviation from a caller-supplied reference profile only; an anomaly is not proof of error, danger, severity, business impact, failure likelihood, or root cause.
+- ML training requires at least two taxonomy labels and at least two unique examples per label after de-duplication; held-out evaluation additionally requires a stratified split with every label in both portions, so tiny datasets raise explicit errors rather than producing fabricated metrics. Features are whole-token TF-IDF features from existing preprocessing with optional token n-grams; no embeddings, semantic inference, or online learning are provided. Saved model artifacts are trusted-local pickle-based files tied to compatible Python/scikit-learn versions and are never created automatically.
+- Anomaly fitting requires at least five token-distinct effective validated reference descriptions after exact-string preparation de-duplication, token-equivalence collapsing, and rejection of empty-token descriptions, plus a usable non-stopword vocabulary. Features are two bounded full-centroid TF-IDF profile features with an implicit orthogonal out-of-vocabulary subspace over existing preprocessing tokens, paired with an isolation forest and a joint threshold cross-fitted on deterministic out-of-fold median-normalized scores; there are no embeddings, semantic inference, real-world benchmark datasets, streaming/incremental fits, batch scoring, or built-in monitoring. Calibration is nominal rather than a formal false-positive guarantee, and out-of-vocabulary or distribution-shifted descriptions can behave differently from calibration folds. Evaluation metrics are available only from independently labelled examples; without them, anomaly performance is unknown, and scores are model-relative dimensionless deviations rather than probabilities, severity, or causal claims. Anomaly artifacts use a separate format-version-2 trusted-local pickle format, reject version 1, and are never created automatically.
+- The `fuck` CLI entry point exists but only prints a placeholder notice; `cli.py` is otherwise a placeholder and does not expose ML or anomaly commands.
 - `FailureRecord.from_description` is the validated entry point. Direct dataclass construction stores the supplied fields without re-validating them; `preprocess(record)` re-validates the record's `validated_description` before use.
 
 ## Planned Development Roadmap
@@ -682,6 +1262,8 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 | Part I | Sprint 4 | Rule engine foundation and classification results | Complete |
 | Part I | Sprint 5 | Initial failure taxonomy and default rule library | Complete |
 | Part I | Sprint 6 | Rule-match evidence and ambiguity reporting | Complete |
-| Later parts | TBD | Comprehensive rule-library expansion, anomaly detection, ML analysis, root-cause analysis, broader diagnostic explanations, CLI features | Planned — not started |
+| Part I | Sprint 7 | Optional supervised machine-learning engine (`fuckkit.ml`) | Complete |
+| Part I | Sprint 8 | Optional unsupervised anomaly-detection engine (`fuckkit.anomaly`) | Complete — owner accepted 29 December 2026 |
+| Later parts | TBD | Comprehensive rule-library expansion, root-cause analysis and explanation, broader diagnostic explanations, hybrid orchestration, remediation, monitoring, CLI features | Planned — not started |
 
-The roadmap is indicative. Later sprints are defined and authorized separately; nothing beyond Part I, Sprint 6 is implemented in this codebase.
+The roadmap is indicative. Sprints 1–8 are implemented; Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 and all subsequent work remain planned/not started and separately authorized. Nothing beyond Part I, Sprint 8 is in scope in this codebase. Root-cause analysis and explanation have not been started.

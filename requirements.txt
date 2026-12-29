@@ -1,4 +1,6 @@
-# FUCK has no third-party runtime dependencies; it uses the Python standard library.
+# FUCK's base runtime uses only the Python standard library.
+# Optional machine-learning dependencies are available through the "ml" extra:
+#   python -m pip install -e ".[ml]"
 # Development and test dependencies:
 -e .
 pytest>=8.0
