@@ -70,6 +70,24 @@ SPRINT_10_ROOT_CAUSE_NAMES = {
     "RootCauseReasoner",
 }
 
+SPRINT_11_ROOT_CAUSE_NAMES = {
+    "EvidenceTrace",
+    "HypothesisExplanation",
+    "InvalidReportError",
+    "REPORT_LIMITATIONS",
+    "REPORT_SCHEMA",
+    "REPORT_SCHEMA_VERSION",
+    "RankingExplanation",
+    "ReportSerializationError",
+    "ReportSummary",
+    "RootCauseReport",
+    "RootCauseReporter",
+    "report_from_dict",
+    "report_from_json",
+    "report_to_dict",
+    "report_to_json",
+}
+
 EXISTING_PUBLIC_NAMES = {
     "DEFAULT_ANOMALY_RANDOM_STATE",
     "DEFAULT_RANDOM_STATE",
@@ -103,7 +121,9 @@ EXISTING_PUBLIC_NAMES = {
 
 def test_public_imports_expose_reasoning_api_and_preserve_existing() -> None:
     expected_root_cause_names = (
-        SPRINT_9_ROOT_CAUSE_NAMES | SPRINT_10_ROOT_CAUSE_NAMES
+        SPRINT_9_ROOT_CAUSE_NAMES
+        | SPRINT_10_ROOT_CAUSE_NAMES
+        | SPRINT_11_ROOT_CAUSE_NAMES
     )
 
     assert fuckkit.__version__ == "0.1.0"
@@ -112,6 +132,7 @@ def test_public_imports_expose_reasoning_api_and_preserve_existing() -> None:
     assert EXISTING_PUBLIC_NAMES <= set(fuckkit.__all__)
     assert SPRINT_9_ROOT_CAUSE_NAMES <= set(fuckkit.__all__)
     assert SPRINT_10_ROOT_CAUSE_NAMES <= set(fuckkit.__all__)
+    assert SPRINT_11_ROOT_CAUSE_NAMES <= set(fuckkit.__all__)
     assert set(root_cause.__all__) == expected_root_cause_names
     assert len(root_cause.__all__) == len(expected_root_cause_names)
     assert set(root_cause.__all__) <= set(fuckkit.__all__)

@@ -4,7 +4,7 @@
 
 Its long-term objective is to accept failure information from different domains — software, infrastructure, industrial systems, networks, databases, and other systems — understand the supplied information, classify failures, identify anomalies, and eventually provide evidence-based explanations.
 
-> **Development status:** Sprints 1–10 are implemented and owner-accepted. Sprint 8: owner-accepted 29 December 2026. Sprint 9: owner-accepted 31 December 2026. Sprint 10: owner-accepted 31 December 2026. The package foundation, the `FailureRecord` data model and input validation, deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`), the deterministic rule engine foundation (`ClassificationRule`, `RuleEngine`, `RuleMatch`, and `ClassificationResult`), an initial bounded default failure taxonomy and rule library (`FailureCategory` and `DEFAULT_RULES`), deterministic rule-match evidence (`observed_tokens`, supporting `matched_tokens`, `other_matches`, and `selection_reason`), the optional supervised machine-learning engine (`fuckkit.ml`), the optional independent unsupervised anomaly-detection engine (`fuckkit.anomaly`), the root-cause analysis foundation (`fuckkit.root_cause`: immutable, validated `Evidence`, `HypothesisEvidence`, and `RootCauseHypothesis` models with explicit assessment-status and evidence-role semantics and provenance), and the deterministic root-cause reasoning engine (`RootCauseReasoner` plus immutable assessment, contribution, ranking, and result models using a transparent unit evidence-balance heuristic) are implemented. Sprint 11 and all subsequent work remain planned/not started and separately authorized. The default rule library is a small lexical starting point, not a comprehensive failure classification system. Rule matches and precedence reasons are lexical evidence only; ML probabilities and confidence are model-relative estimates within the built-in taxonomy, not calibrated real-world reliability or root-cause diagnoses. Anomaly results measure deviation relative to a caller-supplied reference dataset; an anomaly is not proof of an error, danger, severity, business impact, or root cause. Root-cause reasoning assesses only caller-supplied evidence roles with equal unit contributions; its integer comparative score is a transparent ranking heuristic, not a probability, confidence level, or proof of causation, and no `CONFIRMED` or `PROVEN` outcome exists. Remediation, monitoring, hybrid rule/ML/anomaly orchestration, causal discovery, LLM reasoning, and broader diagnostic explanations are **not** implemented.
+> **Development status:** Sprints 1–11 are implemented; Sprints 1–10 are owner-accepted. Sprint 8: owner-accepted 29 December 2026. Sprint 9: owner-accepted 31 December 2026. Sprint 10: owner-accepted 31 December 2026. Sprint 11 is implemented and verified but not yet owner-accepted. The package foundation, the `FailureRecord` data model and input validation, deterministic preprocessing (normalization, tokenization, keyword extraction, and `PreprocessingResult`), the deterministic rule engine foundation (`ClassificationRule`, `RuleEngine`, `RuleMatch`, and `ClassificationResult`), an initial bounded default failure taxonomy and rule library (`FailureCategory` and `DEFAULT_RULES`), deterministic rule-match evidence (`observed_tokens`, supporting `matched_tokens`, `other_matches`, and `selection_reason`), the optional supervised machine-learning engine (`fuckkit.ml`), the optional independent unsupervised anomaly-detection engine (`fuckkit.anomaly`), the root-cause analysis foundation (`fuckkit.root_cause`: immutable, validated `Evidence`, `HypothesisEvidence`, and `RootCauseHypothesis` models with explicit assessment-status and evidence-role semantics and provenance), the deterministic root-cause reasoning engine (`RootCauseReasoner` plus immutable assessment, contribution, ranking, and result models using a transparent unit evidence-balance heuristic), and the root-cause explanation and reporting engine (`RootCauseReporter`, immutable reports, evidence traceability, ranking explanations, and explicit versioned JSON serialization) are implemented. Sprint 12 and all subsequent work remain planned/not started and separately authorized. The default rule library is a small lexical starting point, not a comprehensive failure classification system. Rule matches and precedence reasons are lexical evidence only; ML probabilities and confidence are model-relative estimates within the built-in taxonomy, not calibrated real-world reliability or root-cause diagnoses. Anomaly results measure deviation relative to a caller-supplied reference dataset; an anomaly is not proof of an error, danger, severity, business impact, or root cause. Root-cause reasoning assesses only caller-supplied evidence roles with equal unit contributions; its integer comparative score is a transparent ranking heuristic, not a probability, confidence level, or proof of causation, and no `CONFIRMED` or `PROVEN` outcome exists. Root-cause reports restate those reasoning results with explicit identity, traceability, ranking, and limitations; they do not interpret evidence content or establish causation. Remediation, monitoring, hybrid rule/ML/anomaly orchestration, causal discovery, LLM reasoning, and diagnostic features beyond structured root-cause reporting are **not** implemented.
 
 ## Table of Contents
 
@@ -22,7 +22,7 @@ Its long-term objective is to accept failure information from different domains 
 - [Initial Default Failure Taxonomy and Rule Library](#initial-default-failure-taxonomy-and-rule-library)
 - [Machine Learning Classification](#machine-learning-classification)
 - [Anomaly Detection](#anomaly-detection)
-- [Root-Cause Analysis and Reasoning](#root-cause-analysis-and-reasoning)
+- [Root-Cause Analysis, Reasoning, and Reporting](#root-cause-analysis-reasoning-and-reporting)
 - [Input Constraints](#input-constraints)
 - [Current Limitations](#current-limitations)
 - [Planned Development Roadmap](#planned-development-roadmap)
@@ -36,7 +36,7 @@ FUCK™ is designed around a **hybrid** analysis approach:
 - **Unsupervised anomaly detection** for deviation from a caller-supplied reference profile.
 - **Evidence-based explanations** that connect outcomes back to the supplied failure information.
 
-The current scope covers Sprints 1–10, which are implemented and owner-accepted (Sprint 8: owner-accepted 29 December 2026; Sprint 9: owner-accepted 31 December 2026; Sprint 10: owner-accepted 31 December 2026). The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`, define explicit classification rules, evaluate them with `RuleEngine`, use a bounded initial `FailureCategory`/`DEFAULT_RULES` library, report deterministic rule-match evidence through immutable `ClassificationResult` values, independently train, evaluate, use, and save/load a supervised machine-learning classifier through `fuckkit.ml`, independently learn and apply an unsupervised anomaly-detection baseline through `fuckkit.anomaly`, represent potential root causes with traceable evidence through the immutable root-cause foundation in `fuckkit.root_cause`, and assess and rank competing hypotheses through the deterministic `RootCauseReasoner` in the same package. Sprint 11 and all subsequent work remain planned/not started and separately authorized. Rule matches, supporting tokens, observed tokens, and precedence reasons are lexical evidence only; no confidence score, causal claim, or root-cause diagnosis is produced by the rule engine. ML predictions expose class probabilities and a model-relative confidence value, but those are not calibrated real-world reliability or root-cause claims. Anomaly results describe how strongly a description deviates from a reference dataset; they do not label it as erroneous, dangerous, severe, or causal. The root-cause foundation stores caller-supplied hypotheses, evidence, roles, and categorical statuses; the Sprint 10 reasoning engine derives contributions, separate reasoning statuses, deterministic rankings, ties, and explanations only from those supplied roles and associations. It performs no causal discovery, text-based reliability inference, or probability estimation, and its comparative scores are not proof of causation. The rule, ML, anomaly, and root-cause modules remain independent; hybrid orchestration, automated remediation, monitoring, and broader diagnostic explanations are not implemented.
+The current scope covers Sprints 1–11. Sprints 1–10 are implemented and owner-accepted (Sprint 8: owner-accepted 29 December 2026; Sprint 9: owner-accepted 31 December 2026; Sprint 10: owner-accepted 31 December 2026); Sprint 11 is implemented and verified but not yet owner-accepted. The toolkit can validate raw failure descriptions, preserve the original and validated text in an immutable `FailureRecord`, transform descriptions into deterministic normalized text, tokens, and keywords via an immutable `PreprocessingResult`, define explicit classification rules, evaluate them with `RuleEngine`, use a bounded initial `FailureCategory`/`DEFAULT_RULES` library, report deterministic rule-match evidence through immutable `ClassificationResult` values, independently train, evaluate, use, and save/load a supervised machine-learning classifier through `fuckkit.ml`, independently learn and apply an unsupervised anomaly-detection baseline through `fuckkit.anomaly`, represent potential root causes with traceable evidence through the immutable root-cause foundation in `fuckkit.root_cause`, assess and rank competing hypotheses through the deterministic `RootCauseReasoner` in the same package, and turn those reasoning results into immutable, evidence-traceable explanations and reports through `RootCauseReporter` (with explicit versioned JSON serialization). Sprint 12 and all subsequent work remain planned/not started and separately authorized. Rule matches, supporting tokens, observed tokens, and precedence reasons are lexical evidence only; no confidence score, causal claim, or root-cause diagnosis is produced by the rule engine. ML predictions expose class probabilities and a model-relative confidence value, but those are not calibrated real-world reliability or root-cause claims. Anomaly results describe how strongly a description deviates from a reference dataset; they do not label it as erroneous, dangerous, severe, or causal. The root-cause foundation stores caller-supplied hypotheses, evidence, roles, and categorical statuses; the Sprint 10 reasoning engine derives contributions, separate reasoning statuses, deterministic rankings, ties, and explanations only from those supplied roles and associations; and the Sprint 11 reporting engine restates validated reasoning results with complete evidence traceability, ranking explanations, summaries, and explicit limitations. None of these root-cause stages performs causal discovery, text-based reliability inference, or probability estimation, and comparative scores are not proof of causation. The rule, ML, anomaly, and root-cause modules remain independent; hybrid orchestration, automated remediation, monitoring, and diagnostic features beyond structured root-cause reporting are not implemented.
 
 ## Long-Term Objectives
 
@@ -59,7 +59,8 @@ The current scope covers Sprints 1–10, which are implemented and owner-accepte
 | Unsupervised anomaly-detection engine | Part I — Sprint 8 | Complete — owner accepted 29 December 2026 (optional `ml` extra) |
 | Root-cause analysis foundation (hypotheses and evidence models) | Part V — Sprint 9 | Complete — owner accepted 31 December 2026 |
 | Deterministic root-cause reasoning, assessment, ranking, ties, and explanations | Part V — Sprint 10 | Complete — owner accepted 31 December 2026 |
-| Causal discovery, LLM reasoning, hybrid orchestration, broader explanations, remediation, monitoring | Later parts | Not started |
+| Root-cause explanation and reporting engine (immutable reports, traceability, ranking explanations, explicit JSON) | Part V — Sprint 11 | Complete — implemented and verified; pending owner acceptance |
+| Causal discovery, LLM reasoning, hybrid orchestration, remediation, monitoring, diagnostics beyond root-cause reporting | Later parts | Not started |
 
 Current version: **0.1.0** (pre-alpha).
 
@@ -76,10 +77,10 @@ Responsibilities are separated by module so that later sprints can extend the to
 | `fuckkit.default_rules` | Bounded initial `FailureCategory` taxonomy and immutable `DEFAULT_RULES` collection. |
 | `fuckkit.ml` | Optional, independent supervised ML engine: validated training data (`data`), model configuration (`config`), preprocessing-based feature extraction (`features`), lazy optional-dependency access (`dependencies`), stratified splitting and evaluated metrics (`evaluation`), prediction results (`results`), `MLClassifier` (`engine`), explicit artifact persistence (`persistence`), and ML exceptions (`errors`). |
 | `fuckkit.anomaly` | Optional, independent unsupervised anomaly-detection engine: validated unlabelled reference data (`data`), configuration (`config`), preprocessing-based TF-IDF profile features (`features`), lazy optional-dependency access (`dependencies`), `AnomalyDetector` (`engine`), immutable anomaly results (`results`), independently labelled evaluation helpers (`evaluation`), explicit versioned artifact persistence (`persistence`), and anomaly exceptions (`errors`). |
-| `fuckkit.root_cause` | Root-cause analysis and reasoning: immutable evidence (`Evidence`, `EvidenceType`, `EvidenceRole`), hypothesis-evidence association (`HypothesisEvidence`), immutable hypothesis model (`RootCauseHypothesis`, `HypothesisStatus`), domain validation (`validation`), root-cause exceptions (`errors`), stateless deterministic `RootCauseReasoner` (`reasoning`), and immutable contribution, assessment, ranking, tie, and explanation results (`results`). No causal discovery or external inference is implemented. |
+| `fuckkit.root_cause` | Root-cause analysis, reasoning, and reporting: immutable evidence (`Evidence`, `EvidenceType`, `EvidenceRole`), hypothesis-evidence association (`HypothesisEvidence`), immutable hypothesis model (`RootCauseHypothesis`, `HypothesisStatus`), domain validation (`validation`), root-cause exceptions (`errors`), stateless deterministic `RootCauseReasoner` (`reasoning`), immutable contribution, assessment, ranking, tie, and explanation results (`results`), immutable report models and traceability (`reports`), stateless deterministic `RootCauseReporter` (`reporting`), and explicit versioned standard-library JSON serialization (`serialization`). No causal discovery or external inference is implemented. |
 | `fuckkit.cli` | Reserved for future CLI functionality; only a placeholder `main` entry point exists. |
 
-Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, `preprocessing` uses both `models` and `validation`, `rules` uses `models` and `preprocessing`, and `default_rules` uses `rules` (and the standard library only otherwise). `fuckkit.ml` depends only on lower-level validation, taxonomy, preprocessing, and failure-record modules; it never imports or invokes `RuleEngine`. `fuckkit.anomaly` independently reuses validation, preprocessing conventions, and failure records; it never imports or invokes `RuleEngine` or `MLClassifier`, never consumes classification labels or confidence, and has no combined classification/anomaly decision logic. `fuckkit.root_cause` uses only the standard library and the existing validation helpers; it never imports or invokes `RuleEngine`, `MLClassifier`, or `AnomalyDetector`. Its Sprint 9 models and validation are unchanged; its Sprint 10 `RootCauseReasoner` evaluates only the association roles already stored in `RootCauseHypothesis` objects using a fixed unit evidence-balance heuristic and produces separate immutable results without mutating inputs. Scikit-learn is imported lazily inside ML and anomaly operations, so importing `fuckkit`, `fuckkit.ml`, `fuckkit.anomaly`, or `fuckkit.root_cause` does not require the optional `ml` extra. Public names are re-exported through `__init__.py`, including the separate ML, anomaly, and root-cause public interfaces. Neither lower layer imports a higher one, so there are no circular imports. Preprocessing integrates with `FailureRecord` via `preprocess(record)`, and the rule engine consumes `PreprocessingResult` and returns `ClassificationResult`, giving a one-way data flow: `FailureRecord → preprocess() → PreprocessingResult → RuleEngine.evaluate() → ClassificationResult`. The ML engine separately maps validated `TrainingExample`/`str`/`FailureRecord` inputs through preprocessing to feature tokens, a fitted scikit-learn `Pipeline`, held-out `EvaluationResult` values, and `PredictionResult` values. The anomaly engine maps unlabelled reference descriptions and query `str`/`FailureRecord` inputs through the same preprocessing tokens to a fitted TF-IDF profile, isolation-forest and profile-novelty features, calibrated boundaries, and immutable `AnomalyResult` values. The root-cause foundation stores independent `Evidence` records, `HypothesisEvidence` associations with explicit roles, and `RootCauseHypothesis` values with explicit categorical statuses. `RootCauseReasoner.evaluate()` maps those hypotheses and links to immutable `EvidenceContribution`, `HypothesisAssessment`, `HypothesisRanking`, and `ReasoningResult` values; it has no automated data flow into or out of the other engines. `RuleEngine.evaluate()` also records the actual observed tokens and keywords on the result as auxiliary evidence. The existing `FailureRecord` and `PreprocessingResult` fields, validation behavior, preprocessing behavior, rule-engine public behavior, ML behavior, and anomaly behavior remain unchanged.
+Dependencies flow in one direction: `validation` has no internal dependencies, `models` uses `validation`, `preprocessing` uses both `models` and `validation`, `rules` uses `models` and `preprocessing`, and `default_rules` uses `rules` (and the standard library only otherwise). `fuckkit.ml` depends only on lower-level validation, taxonomy, preprocessing, and failure-record modules; it never imports or invokes `RuleEngine`. `fuckkit.anomaly` independently reuses validation, preprocessing conventions, and failure records; it never imports or invokes `RuleEngine` or `MLClassifier`, never consumes classification labels or confidence, and has no combined classification/anomaly decision logic. `fuckkit.root_cause` uses only the standard library and the existing validation helpers; it never imports or invokes `RuleEngine`, `MLClassifier`, or `AnomalyDetector`. Its Sprint 9 models and validation are unchanged; its Sprint 10 `RootCauseReasoner` evaluates only the association roles already stored in `RootCauseHypothesis` objects using a fixed unit evidence-balance heuristic and produces separate immutable results without mutating inputs; its Sprint 11 `RootCauseReporter` consumes only an already validated `ReasoningResult` and produces an immutable `RootCauseReport` without re-running reasoning or changing rankings. `fuckkit.root_cause` serialization uses only the standard-library `json` module and does not modify Sprint 9/10 models or APIs. Scikit-learn is imported lazily inside ML and anomaly operations, so importing `fuckkit`, `fuckkit.ml`, `fuckkit.anomaly`, or `fuckkit.root_cause` does not require the optional `ml` extra. Public names are re-exported through `__init__.py`, including the separate ML, anomaly, and root-cause public interfaces. Neither lower layer imports a higher one, so there are no circular imports. Preprocessing integrates with `FailureRecord` via `preprocess(record)`, and the rule engine consumes `PreprocessingResult` and returns `ClassificationResult`, giving a one-way data flow: `FailureRecord → preprocess() → PreprocessingResult → RuleEngine.evaluate() → ClassificationResult`. The ML engine separately maps validated `TrainingExample`/`str`/`FailureRecord` inputs through preprocessing to feature tokens, a fitted scikit-learn `Pipeline`, held-out `EvaluationResult` values, and `PredictionResult` values. The anomaly engine maps unlabelled reference descriptions and query `str`/`FailureRecord` inputs through the same preprocessing tokens to a fitted TF-IDF profile, isolation-forest and profile-novelty features, calibrated boundaries, and immutable `AnomalyResult` values. The root-cause foundation stores independent `Evidence` records, `HypothesisEvidence` associations with explicit roles, and `RootCauseHypothesis` values with explicit categorical statuses. `RootCauseReasoner.evaluate()` maps those hypotheses and links to immutable `EvidenceContribution`, `HypothesisAssessment`, `HypothesisRanking`, and `ReasoningResult` values; `RootCauseReporter.generate()` maps a `ReasoningResult` to an immutable `RootCauseReport`; and explicit serialization maps a report to and from schema-v1 JSON without touching the other engines. The root-cause pipeline has no automated data flow into or out of the other engines. `RuleEngine.evaluate()` also records the actual observed tokens and keywords on the result as auxiliary evidence. The existing `FailureRecord` and `PreprocessingResult` fields, validation behavior, preprocessing behavior, rule-engine public behavior, ML behavior, and anomaly behavior remain unchanged.
 
 The `fuck` console script entry point is registered in `pyproject.toml` and points to `fuckkit.cli:main`. It currently prints a notice that the CLI is not implemented yet; ML and anomaly functionality are available through the Python API only.
 
@@ -88,7 +89,7 @@ The `fuck` console script entry point is registered in `pyproject.toml` and poin
 - **Python 3.11+** as the minimum supported Python version. Local development and verification ran on **Python 3.15.2** with pytest 9.2.0 on Windows.
 - **Standard library only** for the base runtime; the core validation, preprocessing, and rule-engine features require no third-party packages.
 - **Optional ML/anomaly dependencies** through the `ml` extra: `scikit-learn>=1.5`. The local verification environment installed `scikit-learn 1.10.0` from native `cp315` wheels (with NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, narwhals 2.31.0, and cloudpickle 3.1.3). Other Python/scikit-learn combinations are not executed by this project's local verification; scikit-learn is imported only lazily when ML or anomaly operations requiring it are performed.
-- **dataclasses** for immutable, slotted models: `FailureRecord`, `PreprocessingResult`, `ClassificationRule`, `RuleMatch`, `ClassificationResult`, `MLModelConfig`, `TrainingExample`, `TrainingDataset`, `ClassProbability`, `PredictionResult`, `PerClassMetrics`, `EvaluationResult`, `TrainingSplit`, `AnomalyModelConfig`, `ReferenceDataset`, `AnomalyResult`, `AnomalyEvaluationExample`, `AnomalyEvaluationResult`, `Evidence`, `HypothesisEvidence`, and `RootCauseHypothesis`, plus Sprint 10 `EvidenceContribution`, `HypothesisAssessment`, `HypothesisRanking`, and `ReasoningResult`; `RuleEngine`, `MLClassifier`, and `AnomalyDetector` hold immutable configuration/rules with explicit validation, and `RootCauseReasoner` is stateless. `EvidenceType`, `EvidenceRole`, and `HypothesisStatus` are string enums with explicit Sprint 9 semantics; `ReasoningStatus` and `RankingStatus` are separate string enums for Sprint 10 results. Rule precedence explanations and anomaly score components are deterministic computed values, not probabilities or causal diagnoses. Sprint 9 root-cause hypotheses deliberately have no numerical confidence field; the Sprint 10 integer comparative score is a transparent unit evidence-count heuristic, not a probability, confidence level, or proof.
+- **dataclasses** for immutable, slotted models: `FailureRecord`, `PreprocessingResult`, `ClassificationRule`, `RuleMatch`, `ClassificationResult`, `MLModelConfig`, `TrainingExample`, `TrainingDataset`, `ClassProbability`, `PredictionResult`, `PerClassMetrics`, `EvaluationResult`, `TrainingSplit`, `AnomalyModelConfig`, `ReferenceDataset`, `AnomalyResult`, `AnomalyEvaluationExample`, `AnomalyEvaluationResult`, `Evidence`, `HypothesisEvidence`, and `RootCauseHypothesis`, plus Sprint 10 `EvidenceContribution`, `HypothesisAssessment`, `HypothesisRanking`, and `ReasoningResult`, plus Sprint 11 `EvidenceTrace`, `HypothesisExplanation`, `RankingExplanation`, `ReportSummary`, and `RootCauseReport`; `RuleEngine`, `MLClassifier`, and `AnomalyDetector` hold immutable configuration/rules with explicit validation, and `RootCauseReasoner` and `RootCauseReporter` are stateless. `EvidenceType`, `EvidenceRole`, and `HypothesisStatus` are string enums with explicit Sprint 9 semantics; `ReasoningStatus` and `RankingStatus` are separate string enums for Sprint 10 results. Rule precedence explanations and anomaly score components are deterministic computed values, not probabilities or causal diagnoses. Sprint 9 root-cause hypotheses deliberately have no numerical confidence field; the Sprint 10 integer comparative score is a transparent unit evidence-count heuristic, not a probability, confidence level, or proof; Sprint 11 report explanations are derived from those scores, statuses, associations, and rankings and add no new scoring inference. Reports use explicit standard-library `json` serialization with a versioned schema and strict validation rather than a dependency or automatic persistence.
 - **Regular expressions** (`re` from the standard library) for lightweight tokenization. Rule matching uses exact whole-token membership, not regular expressions.
 - **Explicit data rules** (`ClassificationRule`): plain immutable values with deterministic membership checks. No `eval()`, arbitrary expressions, callbacks, or dynamic code execution are involved in rule evaluation.
 - **scikit-learn `Pipeline`** (optional ML extra): a TF-IDF vectorizer with a picklable custom analyzer over preprocessing keywords combined with L2-regularized logistic regression (`solver="lbfgs"`, `class_weight="balanced"` by default). Configuration is validated by `MLModelConfig`; token n-grams are expanded by the analyzer so `ngram_range` is honored. Model artifacts use a versioned header plus pickle and are explicitly saved only to caller-supplied local paths.
@@ -138,10 +139,13 @@ FUCK/
 │       └── root_cause/
 │           ├── __init__.py      # Separate root-cause public API
 │           ├── enums.py         # EvidenceType, EvidenceRole, HypothesisStatus
-│           ├── errors.py        # Root-cause and reasoning exception hierarchy
+│           ├── errors.py        # Root-cause, reasoning, report exception hierarchy
 │           ├── models.py        # Evidence, HypothesisEvidence, RootCauseHypothesis
 │           ├── reasoning.py     # Stateless deterministic RootCauseReasoner
+│           ├── reporting.py     # Stateless deterministic RootCauseReporter
+│           ├── reports.py       # Immutable report, trace, ranking, and summary models
 │           ├── results.py       # Reasoning enums, contributions, assessments, rankings
+│           ├── serialization.py # Explicit versioned JSON report serialization
 │           └── validation.py    # Internal model validation helpers
 ├── tests/
 │   ├── conftest.py            # Deterministic synthetic ML/anomaly test fixtures
@@ -164,6 +168,8 @@ FUCK/
 │   ├── test_root_cause_public_api.py  # Sprint 9 exports and import isolation
 │   ├── test_root_cause_reasoning.py   # Sprint 10 engine, results, rankings, edge cases
 │   ├── test_root_cause_reasoning_public_api.py  # Sprint 10 exports and regressions
+│   ├── test_root_cause_reporting.py   # Sprint 11 reports, explanations, ranking, APIs
+│   ├── test_root_cause_reporting_serialization.py  # Explicit JSON schema/round trips
 │   ├── test_rules.py          # Rule engine and classification result tests
 │   └── test_validation.py     # Input validation tests
 ├── examples/                  # Reserved for usage examples
@@ -227,7 +233,7 @@ To install development/test dependencies together with ML dependencies:
 python -m pip install -e ".[dev,ml]"
 ```
 
-The only direct optional dependency is `scikit-learn>=1.5`; NumPy, SciPy, joblib, and other supporting packages are installed transitively by pip. In the local verification environment on **Python 3.15.2** (Windows), `pip install -e ".[dev,ml]"` installed `scikit-learn 1.10.0` from a native `cp315` Windows wheel. Base functionality, `import fuckkit`, `import fuckkit.ml`, `import fuckkit.anomaly`, and `import fuckkit.root_cause` do not import scikit-learn; the root-cause package (models and reasoning) uses only the standard library and existing validation helpers. If an ML operation is called without the `ml` extra installed, it raises `MLDependencyError`; if an anomaly operation requiring scikit-learn is called, it raises `AnomalyDependencyError`; both include the install command instead of failing obscurely. `requirements.txt` intentionally covers the base editable install and development/test tooling only; use the `ml` extra for ML and anomaly dependencies.
+The only direct optional dependency is `scikit-learn>=1.5`; NumPy, SciPy, joblib, and other supporting packages are installed transitively by pip. In the local verification environment on **Python 3.15.2** (Windows), `pip install -e ".[dev,ml]"` installed `scikit-learn 1.10.0` from a native `cp315` Windows wheel. Base functionality, `import fuckkit`, `import fuckkit.ml`, `import fuckkit.anomaly`, and `import fuckkit.root_cause` do not import scikit-learn; the root-cause package (models, reasoning, reporting, and serialization) uses only the standard library and existing validation helpers. If an ML operation is called without the `ml` extra installed, it raises `MLDependencyError`; if an anomaly operation requiring scikit-learn is called, it raises `AnomalyDependencyError`; both include the install command instead of failing obscurely. `requirements.txt` intentionally covers the base editable install and development/test tooling only; use the `ml` extra for ML and anomaly dependencies.
 
 ## Running the Tests
 
@@ -237,7 +243,7 @@ Install `.[dev,ml]` to run the complete suite including all ML and anomaly train
 python -m pytest
 ```
 
-The suite covers input validation (`tests/test_validation.py`), the data models (`tests/test_models.py`), preprocessing (`tests/test_preprocessing.py`), the rule engine and classification results (`tests/test_rules.py`), the initial taxonomy and default rule library (`tests/test_default_rules.py`), and rule-match evidence and ambiguity reporting (`tests/test_evidence.py`). The ML tests cover training-data validation (`tests/test_ml_data.py`), feature extraction and technical-token preservation (`tests/test_ml_features.py`), configuration/result/exception validation (`tests/test_ml_config_results.py`), training and prediction (`tests/test_ml_training.py`), stratified splitting and held-out evaluation (`tests/test_ml_evaluation.py`), explicit persistence and artifact validation (`tests/test_ml_persistence.py`), and public imports, lazy optional-dependency behavior, rule-engine regression, and end-to-end workflow (`tests/test_ml_public_api.py`). The anomaly tests cover configuration, reference-data validation, feature extraction and technical-token preservation, fitting, reproducibility, inference, result semantics, separately labelled evaluation, explicit persistence and artifact validation, lazy optional-dependency behavior, independence from both classification engines, and public API/full workflow (`tests/test_anomaly_core.py`, `tests/test_anomaly_methodology.py`, `tests/test_anomaly_persistence.py`, `tests/test_anomaly_public_api.py`). The root-cause foundation tests cover enum values, evidence validation and provenance, evidence-to-hypothesis role associations, hypothesis validation and status/evidence consistency, duplicate evidence-reference rejection, immutability, public exports, import isolation, and regression compatibility (`tests/test_root_cause_models.py`, `tests/test_root_cause_public_api.py`). The Sprint 10 reasoning tests cover result-model validation and immutability, contribution calculations, all evidence profiles, explanations, deterministic ranking and competition ranks, top and lower ties, no-hypothesis and single-hypothesis cases, reused evidence, duplicate hypothesis/evidence identifiers, custom evidence types, invalid inputs/results, repeated execution, large collections, public exports, lazy ML import isolation, CLI stability, and Sprint 1–9 regression behavior (`tests/test_root_cause_reasoning.py`, `tests/test_root_cause_reasoning_public_api.py`). Tests that require scikit-learn skip if the optional `ml` extra is not installed; the suite uses only deterministic synthetic fixtures and no internet access or external datasets.
+The suite covers input validation (`tests/test_validation.py`), the data models (`tests/test_models.py`), preprocessing (`tests/test_preprocessing.py`), the rule engine and classification results (`tests/test_rules.py`), the initial taxonomy and default rule library (`tests/test_default_rules.py`), and rule-match evidence and ambiguity reporting (`tests/test_evidence.py`). The ML tests cover training-data validation (`tests/test_ml_data.py`), feature extraction and technical-token preservation (`tests/test_ml_features.py`), configuration/result/exception validation (`tests/test_ml_config_results.py`), training and prediction (`tests/test_ml_training.py`), stratified splitting and held-out evaluation (`tests/test_ml_evaluation.py`), explicit persistence and artifact validation (`tests/test_ml_persistence.py`), and public imports, lazy optional-dependency behavior, rule-engine regression, and end-to-end workflow (`tests/test_ml_public_api.py`). The anomaly tests cover configuration, reference-data validation, feature extraction and technical-token preservation, fitting, reproducibility, inference, result semantics, separately labelled evaluation, explicit persistence and artifact validation, lazy optional-dependency behavior, independence from both classification engines, and public API/full workflow (`tests/test_anomaly_core.py`, `tests/test_anomaly_methodology.py`, `tests/test_anomaly_persistence.py`, `tests/test_anomaly_public_api.py`). The root-cause foundation tests cover enum values, evidence validation and provenance, evidence-to-hypothesis role associations, hypothesis validation and status/evidence consistency, duplicate evidence-reference rejection, immutability, public exports, import isolation, and regression compatibility (`tests/test_root_cause_models.py`, `tests/test_root_cause_public_api.py`). The Sprint 10 reasoning tests cover result-model validation and immutability, contribution calculations, all evidence profiles, explanations, deterministic ranking and competition ranks, top and lower ties, no-hypothesis and single-hypothesis cases, reused evidence, duplicate hypothesis/evidence identifiers, custom evidence types, invalid inputs/results, repeated execution, large collections, public exports, lazy ML import isolation, CLI stability, and Sprint 1–9 regression behavior (`tests/test_root_cause_reasoning.py`, `tests/test_root_cause_reasoning_public_api.py`). Sprint 11 reporting tests cover empty, single, multiple, and large hypothesis sets; all four reasoning statuses; contextual evidence exclusion; complete evidence traceability and reused evidence; unique leaders, tied leaders, non-leading hypotheses, competition ranks, score differences, and all-zero ties; per-hypothesis and report limitations; narrative non-interpretation of evidence content and rationale; deterministic ordering, immutability, value equality, and hashability; report/reporter validation failures and wrong types; public exports, error hierarchy, and lazy optional-dependency isolation; and explicit schema-v1 dictionary/JSON round trips with strict malformed-input rejection for wrong keys, types, enums, duplicates, ordering, associations, summaries, rankings, non-finite numbers, and invalid JSON (`tests/test_root_cause_reporting.py`, `tests/test_root_cause_reporting_serialization.py`). Tests that require scikit-learn skip if the optional `ml` extra is not installed; the suite uses only deterministic synthetic fixtures and no internet access or external datasets.
 
 ## Usage
 
@@ -945,7 +951,7 @@ ML-specific limitations:
 
 ## Anomaly Detection
 
-Sprint 8 adds an optional, unsupervised anomaly-detection engine in `fuckkit.anomaly`; its public names are also re-exported from `fuckkit`. Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 adds the root-cause data-model foundation (owner-accepted 31 December 2026) and Sprint 10 adds the deterministic root-cause reasoning engine (owner-accepted 31 December 2026) described below; Sprint 11 and all subsequent work remain planned/not started and separately authorized. The anomaly engine is an independently usable subsystem: it never invokes `RuleEngine` or `MLClassifier`, never uses classification labels or classification confidence, and has no combined classification/anomaly decision logic. It accepts failure descriptions through the existing validation and preprocessing pipeline, learns a reference profile from unlabelled descriptions, and flags descriptions that deviate significantly from that profile. It shares the optional `ml` extra (`scikit-learn>=1.5`) with the ML engine, and scikit-learn is imported lazily only when fitting, scoring, evaluating, or loading an artifact.
+Sprint 8 adds an optional, unsupervised anomaly-detection engine in `fuckkit.anomaly`; its public names are also re-exported from `fuckkit`. Sprint 8: Complete — owner accepted 29 December 2026. Sprint 9 adds the root-cause data-model foundation (owner-accepted 31 December 2026), Sprint 10 adds the deterministic root-cause reasoning engine (owner-accepted 31 December 2026), and Sprint 11 adds the root-cause explanation and reporting engine (implemented and verified; pending owner acceptance) described below; Sprint 12 and all subsequent work remain planned/not started and separately authorized. The anomaly engine is an independently usable subsystem: it never invokes `RuleEngine` or `MLClassifier`, never uses classification labels or classification confidence, and has no combined classification/anomaly decision logic. It accepts failure descriptions through the existing validation and preprocessing pipeline, learns a reference profile from unlabelled descriptions, and flags descriptions that deviate significantly from that profile. It shares the optional `ml` extra (`scikit-learn>=1.5`) with the ML engine, and scikit-learn is imported lazily only when fitting, scoring, evaluating, or loading an artifact.
 
 ### What "Anomaly" Means Here
 
@@ -1220,9 +1226,9 @@ Anomaly-specific limitations and scope boundaries:
 - Anomaly artifacts are trusted-local pickle-based files (format version 2; version 1 artifacts are rejected) and may not load across incompatible Python/scikit-learn/library versions. No artifact is generated automatically, and nothing is committed.
 - There is no batch scoring API, incremental/online fitting, streaming detector, persistence of reference descriptions themselves, or real-world reference dataset included in the package.
 
-## Root-Cause Analysis and Reasoning
+## Root-Cause Analysis, Reasoning, and Reporting
 
-Sprint 9 adds an immutable, validated data-model foundation for root-cause hypotheses and evidence in `fuckkit.root_cause`; its public names are also re-exported from `fuckkit`. Sprint 9 is complete and owner-accepted as of 31 December 2026. Sprint 10 adds a deterministic reasoning engine in the same package (`RootCauseReasoner` and immutable result models); it is complete and owner-accepted as of 31 December 2026. Both use only the Python standard library and the existing description-validation helpers, and neither imports or invokes `RuleEngine`, `MLClassifier`, or `AnomalyDetector`. The reasoning engine assesses and ranks *supplied* hypotheses and generates explanations from their actual evidence associations; it performs no causal discovery, text interpretation, probability estimation, or statistical confidence calculation.
+Sprint 9 adds an immutable, validated data-model foundation for root-cause hypotheses and evidence in `fuckkit.root_cause`; its public names are also re-exported from `fuckkit`. Sprint 9 is complete and owner-accepted as of 31 December 2026. Sprint 10 adds a deterministic reasoning engine in the same package (`RootCauseReasoner` and immutable result models); it is complete and owner-accepted as of 31 December 2026. Sprint 11 adds a deterministic explanation and reporting engine (`RootCauseReporter`, immutable report models, and explicit JSON serialization); it is implemented and verified but not yet owner-accepted. All stages use only the Python standard library and the existing description-validation helpers, and none imports or invokes `RuleEngine`, `MLClassifier`, or `AnomalyDetector`. The reasoning engine assesses and ranks *supplied* hypotheses and generates explanations from their actual evidence associations; the reporting engine restates an already validated reasoning result with complete traceability and explicit limitations. Neither performs causal discovery, evidence-content interpretation, probability estimation, or statistical confidence calculation.
 
 ### Concepts and Relationships
 
@@ -1469,7 +1475,225 @@ Sprint 10 reasoning limitations and scope boundaries:
 - There is no reliability/relevance/strength scale, weighted scoring, statistical significance, calibration, uncertainty propagation, probability, or confidence value. The integer score supports only relative ordering within one supplied set of hypotheses and associations; scores should not be compared across unrelated calls or treated as effect sizes.
 - Ties are intentionally not broken by any secondary criterion; `leader_ids` and canonical ID ordering never express a preference. Changing the supplied hypothesis set or evidence roles can change ranks and tie status without changing any individual score's definition.
 - `SUPPORTED_BY_EVIDENCE` does not confirm a cause; `CONTRADICTED_BY_EVIDENCE` does not reject one; `INSUFFICIENT_EVIDENCE` does not mean low risk; `CONFLICTING_EVIDENCE` is not automatically resolved by a net-positive or net-negative score. The engine does not alter Sprint 9 hypothesis statuses or produce `CONFIRMED`/`PROVEN` outcomes.
-- There is no causal discovery, temporal ordering, counterfactual analysis, LLM/ML/NLP reasoning, automatic evidence extraction, cross-engine orchestration with rules/ML/anomaly, remediation recommendation, persistence, or CLI integration. The CLI remains a placeholder.
+- Within Sprint 10 itself there is no causal discovery, temporal ordering, counterfactual analysis, LLM/ML/NLP reasoning, automatic evidence extraction, cross-engine orchestration with rules/ML/anomaly, remediation recommendation, automatic persistence, or CLI integration. Sprint 11 adds explicit reporting and JSON serialization separately without changing the reasoning methodology. The CLI remains a placeholder.
+
+### Sprint 11: Root-Cause Explanation and Reporting
+
+Sprint 11 adds a deterministic reporting layer in `fuckkit.root_cause` (public names re-exported from `fuckkit`). Its purpose is to turn an already validated Sprint 10 `ReasoningResult` into an immutable, evidence-traceable report that can be inspected, archived, or exchanged. It does not re-run reasoning, change assessments or rankings, alter Sprint 9/10 models, or introduce new causal claims. Sprint 11 is implemented and verified but not yet owner-accepted.
+
+#### Architecture and Workflow
+
+The reporting pipeline is one-way and uses the existing models directly:
+
+```text
+Evidence / HypothesisEvidence / RootCauseHypothesis
+    → RootCauseReasoner.evaluate()
+    → ReasoningResult (Sprint 10, frozen)
+    → RootCauseReporter.generate()
+    → RootCauseReport (Sprint 11, frozen)
+    → report_to_dict() / report_to_json()
+```
+
+- **`reports.py`** defines the immutable report models and `REPORT_LIMITATIONS`. It reuses Sprint 9/10 objects rather than copying their data: `HypothesisExplanation` holds the original `HypothesisAssessment` and `HypothesisRanking`; `EvidenceTrace` wraps the original `EvidenceContribution`; `RootCauseReport` holds the canonical ranking explanation and summary.
+- **`reporting.py`** defines the stateless, slotted `RootCauseReporter`. `generate(result)` accepts only a `ReasoningResult` (otherwise `TypeError`) and reads it without mutating it. It emits `HypothesisExplanation` objects in ascending hypothesis-ID order, a canonical `RankingExplanation`, a `ReportSummary`, and the result's fixed methodology.
+- **`serialization.py`** defines the explicit versioned JSON schema and strict loaders. It uses only the standard-library `json` module.
+- No module imports `RuleEngine`, `MLClassifier`, `AnomalyDetector`, scikit-learn, or NumPy. Importing and using reporting/serialization does not require the optional `ml` extra.
+
+#### Public API
+
+- **`RootCauseReporter`** - stateless deterministic reporter. `methodology` returns `REASONING_METHODOLOGY`; `generate(result: ReasoningResult) -> RootCauseReport` validates the input type and builds the report. Repeated calls are deterministic and independent of hypothesis input order after reasoning.
+- **`EvidenceTrace`** - immutable traceability view wrapping one `EvidenceContribution`. Exposes `evidence_contribution`, `evidence` (the original `Evidence` object), `evidence_id`, `evidence_type`, `role`, `source` (provenance), `content`, `hypothesis_id`, `position`, `contribution`, and a deterministic `explanation`.
+- **`HypothesisExplanation`** - pairs one `HypothesisAssessment` with its `HypothesisRanking` and validates that both describe the same hypothesis with matching status and comparative score. Exposes `hypothesis`, `hypothesis_id`, `description`, `category`, `rationale`, `hypothesis_status` (preserved Sprint 9 status), `status` (Sprint 10 reasoning status), `comparative_score`, `rank`, `tied`, `is_leader` (rank 1, unique or tied), ordered `evidence_traces`, `supporting_evidence`, `contradicting_evidence`, `contextual_evidence`, the corresponding `*_evidence_ids` tuples, `assessment_explanation` (delegating to Sprint 10), `limitations`, and a deterministic `explanation`.
+- **`RankingExplanation`** - immutable explanation of the canonical ranking. Exposes `ranking_status`, `leader_ids`, `rankings`, `top_score` (`None` when empty), `unique_leader_id` (`None` unless there is one unique leader), `non_leader_ids` (ranked IDs outside rank 1), `score_difference_from_top(hypothesis_id)` (top score minus that hypothesis's score; `KeyError` for unknown IDs), and a deterministic `explanation`.
+- **`ReportSummary`** - immutable report-level counts and ranking outcome: `hypothesis_count`, counts for each of the four reasoning statuses, `evidence_association_count`, counts for supporting/contradicting/contextual associations, `ranking_status`, `leader_ids`, and a deterministic `explanation`.
+- **`RootCauseReport`** - immutable top-level report with canonical `explanations`, `ranking_explanation`, `summary`, and `methodology` (which must equal `REASONING_METHODOLOGY`). Provides `limitations` (the fixed `REPORT_LIMITATIONS` tuple), `hypothesis_ids`, `hypothesis_count`, `ranking_status`, `leader_ids`, all `evidence_traces` in hypothesis-ID then association order, `explanation_for(hypothesis_id)` (`KeyError` if absent), and a deterministic full `explanation`.
+- **`REPORT_LIMITATIONS`** - fixed tuple of report-wide methodological limitations. `REPORT_SCHEMA` (`"fuckkit.root_cause.report"`) and `REPORT_SCHEMA_VERSION` (`1`) identify the serialization schema.
+- **Serialization functions** - `report_to_dict(report)`, `report_from_dict(data)`, `report_to_json(report, *, indent=2)`, and `report_from_json(payload)`.
+
+#### Explanation, Traceability, and Ranking Semantics
+
+- Every supplied hypothesis receives an explanation containing its identity, caller description/category, preserved Sprint 9 status, Sprint 10 reasoning status, comparative score, competition rank, tie flag, leader/non-leader role, all supporting/contradicting/contextual associations, the Sprint 10 assessment explanation, and explicit limitations.
+- Every evidence association is preserved in original hypothesis association order. `EvidenceTrace` retains evidence ID, evidence type, role, provenance source, original evidence object and content, associated hypothesis ID, association position, and fixed unit contribution. Evidence is never dropped or merged; the same `Evidence` record reused across hypotheses appears once per association, with each hypothesis's own role. Within a hypothesis, Sprint 9's duplicate-evidence rule still applies.
+- Reasoning statuses are preserved exactly: `SUPPORTED_BY_EVIDENCE`, `CONTRADICTED_BY_EVIDENCE`, `INSUFFICIENT_EVIDENCE`, and `CONFLICTING_EVIDENCE`. Reports repeat the Sprint 10 disclaimers and add status-specific limitations: support does not prove truth or causation, contradiction does not prove impossibility, insufficient evidence does not mean low risk, and conflicting evidence remains unresolved even when the net score is nonzero. Scores are never presented as probabilities, confidence levels, or proof.
+- Explanations cover empty collections (`no_hypotheses`, no positions, leaders, or differences), single hypotheses, unique leaders, tied leaders, and non-leading hypotheses. Competition ranks and score differences are derived from the canonical rankings. A top tie is always reported as a tie with all tied leader IDs; canonical ID order is never used to select a winner.
+- Report narratives are deterministic human-readable text derived only from stored identities, hypothesis descriptions/categories, reasoning statuses, comparative scores, competition ranks, tie flags, counts, association metadata (evidence IDs, type labels, provenance labels, roles, positions, contributions), and fixed disclaimers. They do not quote evidence `content` or hypothesis `rationale`, do not interpret wording, and do not infer reliability, importance, strength, or meaning from evidence type/source/content. The structured report still preserves evidence content verbatim for traceability.
+- The summary includes contextual association counts and excludes contextual evidence from scores, matching Sprint 10. All counts, rankings, leaders, and statuses are re-derived and cross-validated at construction.
+
+#### Determinism, Immutability, Validation, and Errors
+
+- `EvidenceTrace`, `HypothesisExplanation`, `RankingExplanation`, `ReportSummary`, and `RootCauseReport` are frozen, slotted, value-comparable, hashable dataclasses; collections are tuples and narrative properties are computed on demand. `RootCauseReporter` is stateless with empty `__slots__`.
+- Reports are independent of hypothesis input order (given the same reasoning result content): explanations use ascending hypothesis IDs, rankings use descending comparative score then ascending hypothesis ID, and evidence traces preserve each hypothesis's association order. Repeated generation and serialization are deterministic.
+- Wrong field types (including `bool` for integer fields) raise `TypeError`. Missing, duplicate, reordered, or inconsistent ranking entries, explanation IDs, ranking statuses, leader IDs, score/status pairings, summary counts, or methodology values raise `InvalidReportError`. `RootCauseReport` validates all cross-component relationships so inconsistent combinations cannot be constructed.
+- Sprint 11 extends the existing error hierarchy without changing earlier errors:
+
+```text
+RootCauseError
+└── RootCauseValidationError (also ValueError)
+    ├── InvalidEvidenceError
+    ├── InvalidHypothesisError
+    │   └── DuplicateEvidenceReferenceError
+    ├── InvalidReasoningInputError
+    │   └── DuplicateHypothesisError
+    ├── InvalidReasoningResultError
+    └── InvalidReportError
+        └── ReportSerializationError
+```
+
+- Sprint 9 and Sprint 10 public APIs, model semantics, validation invariants, statuses, methodology, scoring, and ranking behavior are unchanged. Sprint 11 additions are additive exports only.
+
+#### Serialization Design Decision and Schema
+
+Standard-library JSON serialization was evaluated and implemented because root-cause reports are portable, auditable artifacts that benefit from deterministic archival and interchange without adding dependencies or automatic file I/O. Serialization is explicit: callers invoke the functions; no report is saved automatically.
+
+The explicit schema (`REPORT_SCHEMA = "fuckkit.root_cause.report"`, `REPORT_SCHEMA_VERSION = 1`) has this structure, with keys emitted in this stable order:
+
+```json
+{
+  "schema": "fuckkit.root_cause.report",
+  "schema_version": 1,
+  "methodology": "unit_evidence_balance_v1",
+  "summary": {
+    "hypothesis_count": 1,
+    "supported_by_evidence_count": 0,
+    "contradicted_by_evidence_count": 0,
+    "insufficient_evidence_count": 1,
+    "conflicting_evidence_count": 0,
+    "evidence_association_count": 1,
+    "supporting_association_count": 0,
+    "contradicting_association_count": 0,
+    "contextual_association_count": 1,
+    "ranking_status": "unique_leader",
+    "leader_ids": ["hyp-1"]
+  },
+  "ranking_explanation": {
+    "ranking_status": "unique_leader",
+    "leader_ids": ["hyp-1"],
+    "rankings": [
+      {
+        "hypothesis_id": "hyp-1",
+        "rank": 1,
+        "comparative_score": 0,
+        "status": "insufficient_evidence",
+        "tied": false
+      }
+    ]
+  },
+  "explanations": [
+    {
+      "hypothesis_id": "hyp-1",
+      "description": "Candidate cause",
+      "category": null,
+      "rationale": null,
+      "hypothesis_status": "unassessed",
+      "reasoning_status": "insufficient_evidence",
+      "comparative_score": 0,
+      "rank": 1,
+      "tied": false,
+      "evidence": [
+        {
+          "evidence_id": "ev-1",
+          "evidence_type": "observation",
+          "content": "Observed condition",
+          "source": "test fixture",
+          "role": "contextual",
+          "position": 0,
+          "contribution": 0
+        }
+      ]
+    }
+  ],
+  "limitations": ["...fixed REPORT_LIMITATIONS entries..."]
+}
+```
+
+- Rank entries contain `hypothesis_id`, `rank`, `comparative_score`, `status`, and `tied`. Each explanation preserves hypothesis fields plus each evidence association's ID, type, content, source, role, position, and contribution, so identity and association semantics survive a round trip even for evidence shared across hypotheses. Narrative explanation strings are derived properties and are intentionally not serialized, avoiding duplicate/stale prose; they are regenerated identically after loading.
+- `report_to_dict()` returns newly allocated JSON-compatible containers and stable ordering. `report_to_json()` uses standard-library `json.dumps` with `ensure_ascii=False`, `allow_nan=False`, and deterministic key insertion order; `indent` defaults to `2` and may be `None` or a non-negative integer.
+- Loading is strict. Exact key sets are required at every level; missing or extra keys, wrong JSON/Python types, booleans used as integers, wrong enum values, non-canonical strings (empty or with surrounding whitespace), duplicate entries, out-of-order explanations/rankings/leaders, inconsistent associations, mismatched scores/statuses/ranks/ties, invalid summaries, wrong schema identifier/version, wrong methodology, or changed limitations are rejected with `ReportSerializationError` (or `TypeError` for a wrong argument type). `report_from_dict()` rejects non-dict inputs; `report_from_json()` rejects malformed JSON, trailing data, non-object top-level values, duplicate JSON object keys, and non-finite numbers (`NaN`, `Infinity`). No silent coercion, truncation, or fallback is performed.
+- `report_from_json(report_to_json(report)) == report` and `report_from_dict(report_to_dict(report)) == report` preserve equality, hashes, statuses, rankings, traceability, and regenerated narrative text. Neither loader accepts arbitrary older or future schema versions; there is no migration layer.
+
+#### Sprint 11 Example
+
+```python
+from fuckkit import (
+    Evidence,
+    EvidenceRole,
+    EvidenceType,
+    HypothesisEvidence,
+    RootCauseHypothesis,
+    RootCauseReasoner,
+    RootCauseReporter,
+    report_from_json,
+    report_to_json,
+)
+
+log_evidence = Evidence(
+    evidence_id="ev-log-1",
+    evidence_type=EvidenceType.LOG,
+    content="Pump P-17 reported a seal leak before shutdown.",
+    source="pump-controller.log",
+)
+pressure = Evidence(
+    evidence_id="ev-metric-1",
+    evidence_type=EvidenceType.METRIC,
+    content="Coolant pressure stayed normal at 4.2 bar.",
+    source="sensor bus",
+)
+operator = Evidence(
+    evidence_id="ev-obs-1",
+    evidence_type=EvidenceType.OBSERVATION,
+    content="Operator stated the coolant pump was still running.",
+    source="operator report",
+)
+pump_seal = RootCauseHypothesis(
+    hypothesis_id="hyp-pump-seal",
+    description="Cooling pump seal leak caused overheating",
+    evidence=(
+        HypothesisEvidence(log_evidence, EvidenceRole.SUPPORTS),
+        HypothesisEvidence(pressure, EvidenceRole.CONTRADICTS),
+        HypothesisEvidence(operator, EvidenceRole.SUPPORTS),
+    ),
+)
+sensor_fault = RootCauseHypothesis(
+    hypothesis_id="hyp-sensor-fault",
+    description="Temperature sensor drift caused the reported overheating",
+    evidence=(HypothesisEvidence(pressure, EvidenceRole.SUPPORTS),),
+)
+
+result = RootCauseReasoner().evaluate((sensor_fault, pump_seal))
+report = RootCauseReporter().generate(result)
+
+report.ranking_status.value == "tied_leaders"  # True
+report.leader_ids == ("hyp-pump-seal", "hyp-sensor-fault")  # True
+report.explanation_for("hyp-pump-seal").status.value == (
+    "conflicting_evidence"
+)  # True
+report.explanation_for("hyp-pump-seal").comparative_score == 1  # True
+report.explanation_for("hyp-sensor-fault").status.value == (
+    "supported_by_evidence"
+)  # True
+report.explanation_for("hyp-sensor-fault").rank == 1  # True
+report.explanation_for("hyp-sensor-fault").tied is True  # True
+tuple(
+    trace.role.value
+    for trace in report.explanation_for("hyp-pump-seal").evidence_traces
+)
+# ('supports', 'contradicts', 'supports')
+print(report.ranking_explanation.explanation)
+
+payload = report_to_json(report)
+restored = report_from_json(payload)
+assert restored == report
+assert restored.explanation == report.explanation
+```
+
+The report explains both hypotheses as tied at comparative score `+1` with different reasoning statuses (`CONFLICTING_EVIDENCE` and `SUPPORTED_BY_EVIDENCE`) and asserts no winner, even though their scores match. It preserves every evidence association and its provenance while making no claim that either hypothesis is confirmed.
+
+#### Sprint 11 Limitations
+
+- Reporting is a presentation and traceability layer over caller-supplied hypotheses and Sprint 10 results. It does not discover causes, extract evidence, verify truth or independence, weigh reliability, prioritize business impact, or convert scores into probabilities or confidence. It emits no `CONFIRMED` or `PROVEN` outcome.
+- Report narratives are deterministic English text only. They include association metadata and hypothesis descriptions for identification, but do not quote or analyze evidence content or rationale; semantic conclusions from text are out of scope.
+- Ties, conflicts, insufficient evidence, and negative scores receive the same unresolved interpretation as in Sprint 10. Canonical ID ordering exists only to make output deterministic and is never a preference.
+- Serialization is explicit JSON for schema version 1 only. It provides no automatic save/load, encryption, digital signature, authenticity/integrity protection, schema migration, or cross-version conversion; callers are responsible for storage and access control of serialized evidence content. There is no CLI integration, remediation recommendation, or monitoring.
 
 ## Input Constraints
 
@@ -1506,15 +1730,15 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 
 ## Current Limitations
 
-- Failure inputs are plain-text descriptions only. File uploads, API endpoints, databases, and external integrations do not exist. ML and anomaly model artifacts can be persisted only through explicit local `save()`/`load()` calls; there is no default model location or automatic persistence.
-- Validation, the `FailureRecord` model, deterministic preprocessing, the rule engine foundation, the bounded initial taxonomy/default rules, rule-match evidence, and the optional independent supervised ML engine are implemented. The optional independent unsupervised anomaly-detection engine, the immutable root-cause data-model foundation, and the deterministic root-cause reasoning engine are also implemented, so Sprints 1–10 are implemented and owner-accepted; Sprint 8: owner-accepted 29 December 2026, Sprint 9: owner-accepted 31 December 2026, and Sprint 10: owner-accepted 31 December 2026. Sprint 11 and all subsequent work remain planned/not started and separately authorized. The default rule library is intentionally small and is not a comprehensive rule system or root-cause catalogue. The ML engine uses only the eight built-in taxonomy labels and requires sufficiently represented labelled data; the anomaly engine learns only from caller-supplied unlabelled reference descriptions; no built-in real-world dataset exists for either engine.
+- Failure inputs are plain-text descriptions only. File uploads, API endpoints, databases, and external integrations do not exist. ML and anomaly model artifacts can be persisted only through explicit local `save()`/`load()` calls; root-cause reports can be converted only through explicit JSON serialization functions; there is no default location or automatic persistence.
+- Validation, the `FailureRecord` model, deterministic preprocessing, the rule engine foundation, the bounded initial taxonomy/default rules, rule-match evidence, and the optional independent supervised ML engine are implemented. The optional independent unsupervised anomaly-detection engine, the immutable root-cause data-model foundation, and the deterministic root-cause reasoning engine are also implemented, so Sprints 1–10 are implemented and owner-accepted; Sprint 8: owner-accepted 29 December 2026, Sprint 9: owner-accepted 31 December 2026, and Sprint 10: owner-accepted 31 December 2026. Sprint 11 adds the root-cause explanation and reporting engine and is implemented and verified but pending owner acceptance. Sprint 12 and all subsequent work remain planned/not started and separately authorized. The default rule library is intentionally small and is not a comprehensive rule system or root-cause catalogue. The ML engine uses only the eight built-in taxonomy labels and requires sufficiently represented labelled data; the anomaly engine learns only from caller-supplied unlabelled reference descriptions; no built-in real-world dataset exists for either engine.
 - Preprocessing is lexical and deterministic, not statistical: there is no stemming, lemmatization, spell correction, part-of-speech tagging, named-entity recognition, embeddings, or language model.
 - The tokenizer is regular-expression based and is not a programming-language parser. Punctuation outside the connector set separates tokens, so complex URLs, Windows-style paths, and contractions such as `doesn't` may split; writing systems without word separators (for example Chinese or Japanese) remain one token per uninterrupted run. Separating punctuation is dropped from tokens but retained in `normalized_description`.
 - `DEFAULT_STOPWORDS` covers common English function words only; pass custom stopwords for other languages or domains. Keyword deduplication is case-insensitive and keeps the first spelling.
 - Classification uses caller-supplied or default explicit rules with exact whole-token, case-insensitive matching. There are no wildcards, regular expressions, stemming, negation parsing, or natural-language inference. The highest-precedence matching rule is selected for `category` and `matched_rule_id`, while all matching rules remain available in `matches`.
 - Custom rule category names are free-form strings and are not validated against `FailureCategory` (only the built-in `DEFAULT_RULES` use taxonomy values); rule IDs are only checked for uniqueness within a `RuleEngine`. Rules are manually authored and immutable. The built-in taxonomy is deliberately bounded to eight categories and 30 rules and does not cover many failure domains or phrasings.
 - Rule-match evidence is limited to actual observed tokens, supporting `matched_tokens`, ordered matches, and deterministic `selection_reason` text. A match or high priority does not establish probability, severity, or root cause, and different categories may share lexical cues. Unmatched results include actual `observed_tokens` but do not report near-miss rules or which rules were blocked by exclusions. For manually constructed results whose stored matches are not ordered by engine precedence, `selection_reason` identifies only the first stored entry.
-- The Sprint 9 root-cause foundation provides immutable, validated data models for hypotheses, evidence, and evidence roles, and Sprint 10 adds deterministic assessment, ranking, tie handling, and grounded explanation generation over caller-supplied roles. There is no evidence weighting, reliability/strength/relevance scale, probability or confidence estimate, causal discovery, automatic evidence extraction, or remediation; evidence roles and statuses are caller-supplied assertions. Reasoning statuses and integer comparative scores are evidence-relative heuristics, not proof: support does not confirm a cause, contradiction does not reject one, conflicting evidence is not silently resolved, and ties are not broken by fabricated criteria. Automated remediation, monitoring infrastructure, real-time monitoring service, alerting infrastructure, hybrid rule/ML/anomaly orchestration, combined classification/anomaly decision engine, LLM reasoning, and broader diagnostic explanation features are not implemented. Rule-precedence explanations are not causal diagnoses. ML predictions expose model-relative class probabilities and a confidence property (the probability assigned to the predicted category), but these are not calibrated real-world reliability, severity, or root-cause claims; real-world performance depends on training-data quality, quantity, diversity, and representativeness. Anomaly results describe deviation from a caller-supplied reference profile only; an anomaly is not proof of error, danger, severity, business impact, failure likelihood, or root cause. Root-cause reasoning operates only on the supplied Sprint 9 hypothesis objects and never invokes the rule, ML, or anomaly engines.
+- The Sprint 9 root-cause foundation provides immutable, validated data models for hypotheses, evidence, and evidence roles; Sprint 10 adds deterministic assessment, ranking, tie handling, and grounded explanation generation over caller-supplied roles; and Sprint 11 adds immutable reports, complete evidence traceability, ranking/summary explanations, and explicit versioned JSON serialization over Sprint 10 results. There is no evidence weighting, reliability/strength/relevance scale, probability or confidence estimate, causal discovery, automatic evidence extraction, or remediation; evidence roles and statuses are caller-supplied assertions. Reasoning statuses and integer comparative scores are evidence-relative heuristics, not proof: support does not confirm a cause, contradiction does not reject one, conflicting evidence is not silently resolved, and ties are not broken by fabricated criteria. Report narratives do not quote or interpret evidence content or rationale, and serialization is schema-v1 JSON only with no automatic persistence, encryption, signing, integrity authentication, or cross-version migration. Automated remediation, monitoring infrastructure, real-time monitoring service, alerting infrastructure, hybrid rule/ML/anomaly orchestration, combined classification/anomaly decision engine, LLM reasoning, and diagnostic features beyond structured root-cause reporting are not implemented. Rule-precedence explanations are not causal diagnoses. ML predictions expose model-relative class probabilities and a confidence property (the probability assigned to the predicted category), but these are not calibrated real-world reliability, severity, or root-cause claims; real-world performance depends on training-data quality, quantity, diversity, and representativeness. Anomaly results describe deviation from a caller-supplied reference profile only; an anomaly is not proof of error, danger, severity, business impact, failure likelihood, or root cause. Root-cause reasoning operates only on the supplied Sprint 9 hypothesis objects, root-cause reporting operates only on the supplied Sprint 10 reasoning result, and neither invokes the rule, ML, or anomaly engines.
 - ML training requires at least two taxonomy labels and at least two unique examples per label after de-duplication; held-out evaluation additionally requires a stratified split with every label in both portions, so tiny datasets raise explicit errors rather than producing fabricated metrics. Features are whole-token TF-IDF features from existing preprocessing with optional token n-grams; no embeddings, semantic inference, or online learning are provided. Saved model artifacts are trusted-local pickle-based files tied to compatible Python/scikit-learn versions and are never created automatically.
 - Anomaly fitting requires at least five token-distinct effective validated reference descriptions after exact-string preparation de-duplication, token-equivalence collapsing, and rejection of empty-token descriptions, plus a usable non-stopword vocabulary. Features are two bounded full-centroid TF-IDF profile features with an implicit orthogonal out-of-vocabulary subspace over existing preprocessing tokens, paired with an isolation forest and a joint threshold cross-fitted on deterministic out-of-fold median-normalized scores; there are no embeddings, semantic inference, real-world benchmark datasets, streaming/incremental fits, batch scoring, or built-in monitoring. Calibration is nominal rather than a formal false-positive guarantee, and out-of-vocabulary or distribution-shifted descriptions can behave differently from calibration folds. Evaluation metrics are available only from independently labelled examples; without them, anomaly performance is unknown, and scores are model-relative dimensionless deviations rather than probabilities, severity, or causal claims. Anomaly artifacts use a separate format-version-2 trusted-local pickle format, reject version 1, and are never created automatically.
 - The `fuck` CLI entry point exists but only prints a placeholder notice; `cli.py` is otherwise a placeholder and does not expose ML, anomaly, or root-cause commands.
@@ -1534,6 +1758,7 @@ All content validation errors inherit from `DescriptionValidationError`, which i
 | Part I | Sprint 8 | Optional unsupervised anomaly-detection engine (`fuckkit.anomaly`) | Complete — owner accepted 29 December 2026 |
 | Part V | Sprint 9 | Root-cause analysis foundation: immutable hypotheses, evidence, roles, and status models (`fuckkit.root_cause`) | Complete — owner accepted 31 December 2026 |
 | Part V | Sprint 10 | Deterministic root-cause reasoning: evidence contributions, assessments, comparison ranking, ties, and grounded explanations (`RootCauseReasoner`, `ReasoningResult`) | Complete — owner accepted 31 December 2026 |
-| Later parts | TBD | Causal discovery, LLM reasoning, comprehensive rule-library expansion, broader diagnostic explanations, hybrid orchestration, remediation, monitoring, CLI features | Planned — not started |
+| Part V | Sprint 11 | Root-cause explanation and reporting: immutable reports, traceability, ranking explanations, summary, and explicit versioned JSON (`RootCauseReporter`, `RootCauseReport`) | Complete — implemented and verified; pending owner acceptance |
+| Later parts | TBD | Causal discovery, LLM reasoning, comprehensive rule-library expansion, diagnostics beyond root-cause reporting, hybrid orchestration, remediation, monitoring, CLI features | Planned — not started |
 
-The roadmap is indicative. Sprints 1–10 are implemented and owner-accepted; Sprint 8: owner-accepted 29 December 2026, Sprint 9: owner-accepted 31 December 2026, and Sprint 10: owner-accepted 31 December 2026. Sprint 11 and all subsequent work remain planned/not started and separately authorized. Nothing beyond Sprint 10 is in scope in this codebase. Causal discovery, LLM reasoning, hybrid orchestration, and broader diagnostic explanations have not been started.
+The roadmap is indicative. Sprints 1–11 are implemented; Sprints 1–10 are owner-accepted (Sprint 8: owner-accepted 29 December 2026; Sprint 9: owner-accepted 31 December 2026; Sprint 10: owner-accepted 31 December 2026). Sprint 11 is implemented and verified but not yet owner-accepted. Sprint 12 and all subsequent work remain planned/not started and separately authorized. Nothing beyond Sprint 11 is implemented in this codebase. Causal discovery, LLM reasoning, hybrid orchestration, remediation, monitoring, and diagnostic features beyond structured root-cause reporting have not been started.
