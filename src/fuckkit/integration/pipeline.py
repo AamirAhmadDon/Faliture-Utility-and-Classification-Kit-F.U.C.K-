@@ -22,7 +22,7 @@ from ..ml import MLClassifier
 from ..ml.errors import MLDependencyError, ModelNotTrainedError
 from ..models import FailureRecord
 from ..preprocessing import PreprocessingResult, preprocess
-from ..root_cause.errors import RootCauseValidationError
+from ..root_cause.errors import InvalidReasoningInputError
 from ..root_cause.models import RootCauseHypothesis
 from ..root_cause.reasoning import RootCauseReasoner
 from ..root_cause.reporting import RootCauseReporter
@@ -263,8 +263,17 @@ class FailureAnalysisPipeline:
         dependency_errors: tuple[type[Exception], ...] = _DEPENDENCY_ERRORS,
         not_ready_errors: tuple[type[Exception], ...] = _DEPENDENCY_ERRORS,
         input_errors: tuple[type[Exception], ...] = _INPUT_ERRORS,
+        readiness_check: Callable[[], bool] | None = None,
+        not_ready_detail: str | None = None,
     ) -> StageResult:
         try:
+            if readiness_check is not None and not readiness_check():
+                return _unavailable(
+                    stage,
+                    StageReason.ENGINE_NOT_READY,
+                    not_ready_detail
+                    or f"{label} engine is not ready.",
+                )
             value = operation()
         except input_errors:
             raise
@@ -321,15 +330,6 @@ class FailureAnalysisPipeline:
                 StageReason.ENGINE_NOT_CONFIGURED,
                 "No MLClassifier was supplied; no ML prediction was produced.",
             )
-        if not classifier.is_trained:
-            return _unavailable(
-                stage,
-                StageReason.ENGINE_NOT_READY,
-                (
-                    "The supplied MLClassifier is not trained; the pipeline "
-                    "does not train models."
-                ),
-            )
         return self._execute(
             stage,
             "ML classification",
@@ -337,6 +337,11 @@ class FailureAnalysisPipeline:
             completed_detail="Supervised ML classification completed.",
             dependency_errors=(MLDependencyError,),
             not_ready_errors=(ModelNotTrainedError,),
+            readiness_check=lambda: classifier.is_trained,
+            not_ready_detail=(
+                "The supplied MLClassifier is not trained; the pipeline "
+                "does not train models."
+            ),
         )
 
     def _anomaly_stage(self, record: FailureRecord) -> StageResult:
@@ -355,15 +360,6 @@ class FailureAnalysisPipeline:
                     "produced."
                 ),
             )
-        if not detector.is_trained:
-            return _unavailable(
-                stage,
-                StageReason.ENGINE_NOT_READY,
-                (
-                    "The supplied AnomalyDetector is not fitted; the pipeline "
-                    "does not fit detectors."
-                ),
-            )
         return self._execute(
             stage,
             "anomaly detection",
@@ -371,6 +367,11 @@ class FailureAnalysisPipeline:
             completed_detail="Unsupervised anomaly detection completed.",
             dependency_errors=(AnomalyDependencyError,),
             not_ready_errors=(AnomalyModelNotTrainedError,),
+            readiness_check=lambda: detector.is_trained,
+            not_ready_detail=(
+                "The supplied AnomalyDetector is not fitted; the pipeline "
+                "does not fit detectors."
+            ),
         )
 
     def _reasoning_stage(
@@ -397,7 +398,7 @@ class FailureAnalysisPipeline:
             "root-cause reasoning",
             lambda: self._reasoner.evaluate(hypothesis_tuple),
             completed_detail="Root-cause reasoning completed.",
-            input_errors=(TypeError, RootCauseValidationError),
+            input_errors=(TypeError, InvalidReasoningInputError),
         )
 
     def _reporting_stage(

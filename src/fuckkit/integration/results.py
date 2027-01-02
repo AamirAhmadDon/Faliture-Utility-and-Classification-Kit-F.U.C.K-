@@ -15,7 +15,7 @@ from typing import cast
 from ..anomaly.results import AnomalyResult
 from ..ml.results import PredictionResult
 from ..models import ClassificationResult, FailureRecord
-from ..preprocessing import PreprocessingResult
+from ..preprocessing import PreprocessingResult, preprocess
 from ..root_cause.reports import RootCauseReport
 from ..root_cause.results import ReasoningResult
 from ..validation import DescriptionValidationError, validate_description
@@ -281,6 +281,11 @@ class FailureAnalysisResult:
             raise InvalidAnalysisResultError(
                 "preprocessing result must correspond to the validated "
                 "FailureRecord"
+            )
+        if preprocessing_result != preprocess(record):
+            raise InvalidAnalysisResultError(
+                "preprocessing result must match deterministic preprocessing "
+                "of the validated FailureRecord"
             )
 
         self._validate_optional_stage_statuses(by_stage)
